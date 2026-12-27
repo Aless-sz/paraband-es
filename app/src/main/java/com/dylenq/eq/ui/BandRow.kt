@@ -120,6 +120,8 @@ internal fun BandRow(
 @Composable
 private fun BandHeader(index: Int, band: Band, selected: Boolean, container: androidx.compose.ui.graphics.Color, actions: BandListActions) {
     val spoken = stringResource(R.string.band_n_speech_state, index + 1, band.kind.label(), NodeSpeech.stateDescription(band, selected = false))
+    val spokenState = if (selected) stringResource(R.string.expanded) else stringResource(R.string.collapsed)
+    val actionLabel = if (selected) stringResource(R.string.collapse) else stringResource(R.string.expand)
     val toggle = { actions.onSelect(if (selected) null else index) }
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = 4.dp),
@@ -133,9 +135,9 @@ private fun BandHeader(index: Int, band: Band, selected: Boolean, container: and
                 .clearAndSetSemantics {
                     testTag = "band-row-$index"
                     contentDescription = spoken
-                    stateDescription = if (selected) stringResource(R.string.expanded) else stringResource(R.string.collapsed)
+                    stateDescription = spokenState
                     role = Role.Button
-                    onClick(label = if (selected) stringResource(R.string.collapse) else stringResource(R.string.expand)) { toggle(); true }
+                    onClick(label = actionLabel) { toggle(); true }
                 }
                 ,
             verticalAlignment = Alignment.CenterVertically,

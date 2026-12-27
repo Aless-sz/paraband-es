@@ -1,5 +1,6 @@
 package com.dylenq.eq.ui
 
+import androidx.compose.ui.res.stringResource
 import android.os.Build
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState

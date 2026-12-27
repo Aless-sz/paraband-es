@@ -1,5 +1,6 @@
 package com.dylenq.eq.ui
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.text.KeyboardActions
 import com.dylenq.eq.R
 import androidx.compose.foundation.text.KeyboardOptions

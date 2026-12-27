@@ -4,8 +4,6 @@ import android.util.Log
 import com.dylenq.eq.R
 import com.dylenq.eq.ui.UiStrings
 import com.dylenq.eq.core.EqCore
-import com.dylenq.eq.R
-import com.dylenq.eq.ui.UiStrings
 import com.dylenq.eq.core.EqException
 import java.io.File
 import java.nio.file.Files
