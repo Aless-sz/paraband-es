@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.dylenq.eq.R
 import com.dylenq.eq.core.Band
@@ -20,11 +21,11 @@ import com.dylenq.eq.core.FilterKind
 
 /** Sentence-case name of a filter kind, shown in the menu and spoken by TalkBack. */
 internal fun FilterKind.label(): String = when (this) {
-    FilterKind.PEAK -> "Peak"
-    FilterKind.LOW_SHELF -> "Low shelf"
-    FilterKind.HIGH_SHELF -> "High shelf"
-    FilterKind.LOW_PASS -> "Low pass"
-    FilterKind.HIGH_PASS -> "High pass"
+    FilterKind.PEAK -> UiStrings.s(R.string.filter_peak, "Peak")
+    FilterKind.LOW_SHELF -> UiStrings.s(R.string.filter_low_shelf, "Low shelf")
+    FilterKind.HIGH_SHELF -> UiStrings.s(R.string.filter_high_shelf, "High shelf")
+    FilterKind.LOW_PASS -> UiStrings.s(R.string.filter_low_pass, "Low pass")
+    FilterKind.HIGH_PASS -> UiStrings.s(R.string.filter_high_pass, "High pass")
 }
 
 private val MENU_KINDS = listOf(
@@ -72,7 +73,7 @@ fun BandMenu(
             }
             HorizontalDivider()
             DropdownMenuItem(
-                text = { Text(if (band.enabled) "Disable" else "Enable") },
+                text = { Text(if (band.enabled) stringResource(R.string.disable) else stringResource(R.string.enable)) },
                 leadingIcon = { Spacer(Modifier.size(24.dp)) },
                 onClick = {
                     onDismiss()
@@ -81,7 +82,7 @@ fun BandMenu(
                 modifier = Modifier.testTag("peq-menu-enable"),
             )
             DropdownMenuItem(
-                text = { Text("Delete band", color = MaterialTheme.colorScheme.error) },
+                text = { Text(stringResource(R.string.delete_band), color = MaterialTheme.colorScheme.error) },
                 leadingIcon = { Spacer(Modifier.size(24.dp)) },
                 onClick = {
                     onDismiss()

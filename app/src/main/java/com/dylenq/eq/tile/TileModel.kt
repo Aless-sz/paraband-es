@@ -1,6 +1,8 @@
 package com.dylenq.eq.tile
 
+import com.dylenq.eq.R
 import com.dylenq.eq.service.ServiceStatus
+import com.dylenq.eq.ui.UiStrings
 
 /** What the Quick Settings tile shows. Pure, so the JVM can test it. */
 data class TileModel(val state: State, val label: String, val subtitle: String) {
@@ -20,8 +22,8 @@ data class TileModel(val state: State, val label: String, val subtitle: String) 
 
         fun from(status: ServiceStatus): TileModel = when {
             status.unavailable -> Unavailable
-            status.bypass -> TileModel(State.INACTIVE, LABEL, BYPASSED)
-            else -> TileModel(State.ACTIVE, LABEL, ON)
+            status.bypass -> TileModel(State.INACTIVE, LABEL, UiStrings.s(R.string.tile_bypassed, BYPASSED))
+            else -> TileModel(State.ACTIVE, LABEL, UiStrings.s(R.string.tile_on, ON))
         }
     }
 }

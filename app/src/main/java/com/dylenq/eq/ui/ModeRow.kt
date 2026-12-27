@@ -25,8 +25,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
+import com.dylenq.eq.R
 import com.dylenq.eq.core.EqMode
 
 /** The segmented buttons and the band-count button are this tall, so there is no dead strip in the row (L-10a). */
@@ -58,13 +60,13 @@ fun ModeRow(
                 onClick = { if (mode != EqMode.GRAPHIC) onMode(EqMode.GRAPHIC) },
                 shape = SegmentedButtonDefaults.itemShape(0, 2),
                 modifier = Modifier.fillMaxHeight().testTag("mode-graphic"),
-            ) { Text("Graphic") }
+            ) { Text(stringResource(R.string.graphic)) }
             SegmentedButton(
                 selected = mode == EqMode.PARAMETRIC,
                 onClick = { if (mode != EqMode.PARAMETRIC) onMode(EqMode.PARAMETRIC) },
                 shape = SegmentedButtonDefaults.itemShape(1, 2),
                 modifier = Modifier.fillMaxHeight().testTag("mode-parametric"),
-            ) { Text("Parametric") }
+            ) { Text(stringResource(R.string.parametric)) }
         }
     }
     val bandMenu: @Composable () -> Unit = {

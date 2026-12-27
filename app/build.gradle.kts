@@ -37,7 +37,10 @@ android {
     ndkVersion = "27.1.12297006"
 
     defaultConfig {
-        applicationId = "com.dylenq.eq"
+        // Optional suffix so the Spanish build installs alongside the official app.
+        // Pass -PeqAppIdSuffix=.es (or set it in gradle.properties) to enable it.
+        val appIdSuffix = (project.findProperty("eqAppIdSuffix") as String?)?.trim().orEmpty()
+        applicationId = "com.dylenq.eq$appIdSuffix"
         minSdk = 28
         targetSdk = 37
         versionCode = 6
@@ -86,6 +89,7 @@ android {
     // IGrantService, the Shizuku user service interface.
     buildFeatures {
         aidl = true
+        buildConfig = true
     }
 
     compileOptions {

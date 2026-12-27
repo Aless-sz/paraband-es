@@ -5,6 +5,7 @@ import android.content.ContentResolver
 import android.media.AudioTrack
 import android.net.Uri
 import com.dylenq.eq.EqRuntime
+import com.dylenq.eq.R
 import com.dylenq.eq.core.Band
 import com.dylenq.eq.core.EqException
 import com.dylenq.eq.core.EqMode
@@ -177,7 +178,7 @@ class UiStateHolder(val runtime: EqRuntime, shizuku: ShizukuGateway = NoShizukuG
             edited()
             _ui.update { it.copy(selectedBand = null, lastTouchedBand = null) }
             republishLocked(freshIds = true)
-            if (applied != null) emit("${applied.preset} applied for ${applied.device}", undoable = applied.recorded)
+            if (applied != null) emit(UiStrings.s(R.string.applied_for_device, "%s applied for %s", applied.preset, applied.device), undoable = applied.recorded)
         }
     }
 
@@ -267,7 +268,7 @@ class UiStateHolder(val runtime: EqRuntime, shizuku: ShizukuGateway = NoShizukuG
     fun addBandAt(freqHz: Float, gainDb: Float) = guarded {
         if (!freqHz.isFinite() || !gainDb.isFinite()) return@guarded
         if (controller.snapshot().bands.size >= ParametricMath.MAX_BANDS) {
-            emit("All 16 bands are in use. Remove one to add another.")
+            emit(UiStrings.s(R.string.band_list_full, "All 16 bands are in use. Remove one to add another."))
             return@guarded
         }
         edited()
@@ -482,7 +483,7 @@ class UiStateHolder(val runtime: EqRuntime, shizuku: ShizukuGateway = NoShizukuG
             )
         }
         republishLocked()
-        emit("Band ${index + 1} deleted", undoable = true)
+        emit(UiStrings.s(R.string.band_n_deleted, "Band %d deleted", index + 1), undoable = true)
     }
 
     /** Empties the band list in one undo step ("All bands removed", undoable). */
@@ -493,14 +494,14 @@ class UiStateHolder(val runtime: EqRuntime, shizuku: ShizukuGateway = NoShizukuG
         step { controller.edit { c -> repeat(n) { c.removeBand(0u) } } }
         _ui.update { it.copy(selectedBand = null) }
         republishLocked()
-        emit("All bands removed", undoable = true)
+        emit(UiStrings.s(R.string.all_bands_removed, "All bands removed"), undoable = true)
     }
 
     /** Band list "Add band": a Peak, Q 1.00, 0 dB at the first free frequency, selected. One undo step. */
     fun addBandFromList() = guarded {
         val bands = controller.snapshot().bands
         if (bands.size >= ParametricMath.MAX_BANDS) {
-            emit("All 16 bands are in use. Remove one to add another.")
+            emit(UiStrings.s(R.string.band_list_full, "All 16 bands are in use. Remove one to add another."))
             return@guarded
         }
         val freq = ParametricMath.nextFreeFrequency(bands.map { it.freq to it.enabled })
@@ -590,7 +591,7 @@ class UiStateHolder(val runtime: EqRuntime, shizuku: ShizukuGateway = NoShizukuG
     private fun emitToneHintIfNeeded() {
         val c = controller.snapshot()
         if (c.bassDb != 0f || c.trebleDb != 0f || c.balance != 0f) {
-            emit(TONE_RESET_HINT)
+            emit(UiStrings.s(R.string.tone_reset_hint, TONE_RESET_HINT))
         }
     }
 
@@ -609,7 +610,7 @@ class UiStateHolder(val runtime: EqRuntime, shizuku: ShizukuGateway = NoShizukuG
             edited()
             _ui.update { it.copy(selectedBand = null) }
             republishLocked(freshIds = true)
-            emit("Bands and preamp reset", undoable = true)
+            emit(UiStrings.s(R.string.bands_preamp_reset, "Bands and preamp reset"), undoable = true)
             return@guarded
         }
         val s = _ui.value
@@ -644,12 +645,12 @@ class UiStateHolder(val runtime: EqRuntime, shizuku: ShizukuGateway = NoShizukuG
             controller.edit { it.applyPreset(key) }
         } catch (e: EqException.NotFound) {
             republishLocked()
-            emit(PresetNames.GONE)
+            emit(PresetNames.gone())
             return@guarded
         }
         _ui.update { it.copy(selectedBand = null, lastTouchedBand = null) }
         republishLocked(freshIds = true)
-        emit("Applied $name", undoable = recorded)
+        emit(UiStrings.s(R.string.applied_preset, "Applied %s", name), undoable = recorded)
     }
 
     /**
@@ -669,7 +670,7 @@ class UiStateHolder(val runtime: EqRuntime, shizuku: ShizukuGateway = NoShizukuG
             return PresetResult.Rejected(text)
         }
         val r = presetOp {
-            if (gestureDepth > 0) return@presetOp PresetResult.Rejected("Couldn't apply that change.")
+            if (gestureDepth > 0) return@presetOp PresetResult.Rejected(UiStrings.s(R.string.core_error, "Couldn't apply that change."))
             val report = controller.importEqText(file.name, file.text, controller.snapshot().graphicBandCount)
             edited()
             val recorded = controller.edit { it.applyPreset(report.key) }
@@ -691,10 +692,10 @@ class UiStateHolder(val runtime: EqRuntime, shizuku: ShizukuGateway = NoShizukuG
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            PresetResult.Rejected(ImportExportCopy.EXPORT_FAILED)
+            PresetResult.Rejected(ImportExportCopy.exportFailed())
         }
         synchronized(lock) {
-            emit(if (result is PresetResult.Rejected) result.message else "Exported ${_ui.value.activePresetName ?: "EQ"}")
+            emit(if (result is PresetResult.Rejected) result.message else UiStrings.s(R.string.exported, "Exported %s", _ui.value.activePresetName ?: UiStrings.s(R.string.eq_default_name, "EQ")))
         }
         return result
     }
@@ -730,7 +731,7 @@ class UiStateHolder(val runtime: EqRuntime, shizuku: ShizukuGateway = NoShizukuG
         } catch (e: Exception) {
             if (!isCoreFailure(e)) throw e
             fail()
-            return PresetResult.Rejected("Couldn't apply that change.")
+            return PresetResult.Rejected(UiStrings.s(R.string.core_error, "Couldn't apply that change."))
         }
     }
 
@@ -740,7 +741,7 @@ class UiStateHolder(val runtime: EqRuntime, shizuku: ShizukuGateway = NoShizukuG
         val trimmed = name.trim()
         controller.savePreset(trimmed)
         republishLocked()
-        emit("Saved $trimmed")
+        emit(UiStrings.s(R.string.saved, "Saved %s", trimmed))
         PresetResult.Ok
     }
 
@@ -750,12 +751,12 @@ class UiStateHolder(val runtime: EqRuntime, shizuku: ShizukuGateway = NoShizukuG
         val s = controller.snapshot()
         val key = s.activePresetKey
         val name = s.activePresetName
-        if (key == null || name == null) return@presetOp PresetResult.Rejected(PresetNames.NOTHING_TO_SAVE)
-        if (!key.startsWith("user:")) return@presetOp PresetResult.Rejected(PresetNames.READ_ONLY)
-        if (!s.presetModified) return@presetOp PresetResult.Rejected(PresetNames.NOTHING_TO_SAVE)
+        if (key == null || name == null) return@presetOp PresetResult.Rejected(PresetNames.nothingToSave())
+        if (!key.startsWith("user:")) return@presetOp PresetResult.Rejected(PresetNames.readOnly())
+        if (!s.presetModified) return@presetOp PresetResult.Rejected(PresetNames.nothingToSave())
         controller.savePreset(name)
         republishLocked()
-        emit("Saved $name")
+        emit(UiStrings.s(R.string.saved, "Saved %s", name))
         PresetResult.Ok
     }
 
@@ -776,10 +777,10 @@ class UiStateHolder(val runtime: EqRuntime, shizuku: ShizukuGateway = NoShizukuG
                 ?: key.substringAfter(':')
             controller.deletePreset(key)
             republishLocked()
-            emit("Deleted $name")
+            emit(UiStrings.s(R.string.deleted, "Deleted %s", name))
             PresetResult.Ok
         }
-        if (r is PresetResult.Rejected && r.message == PresetNames.GONE) synchronized(lock) { emit(PresetNames.GONE) }
+        if (r is PresetResult.Rejected && r.message == PresetNames.gone()) synchronized(lock) { emit(PresetNames.gone()) }
         return r
     }
 
@@ -851,7 +852,7 @@ class UiStateHolder(val runtime: EqRuntime, shizuku: ShizukuGateway = NoShizukuG
         e is EqException || e is IllegalArgumentException || e is ArithmeticException || e is InternalException
 
     private fun fail() {
-        _errors.tryEmit("Couldn't apply that change.")
+        _errors.tryEmit(UiStrings.s(R.string.core_error, "Couldn't apply that change."))
         republish()
         refreshCurve()
     }

@@ -45,6 +45,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import com.dylenq.eq.R
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.dylenq.eq.core.Band
@@ -140,7 +141,7 @@ internal fun BandFieldRow(
     val n = index + 1
     val freq: @Composable (Modifier) -> Unit = { m ->
         NumberField(
-            which = BandField.FREQUENCY, label = "Freq Hz", description = "Band $n frequency, hertz",
+            which = BandField.FREQUENCY, label = stringResource(R.string.freq_hz), description = stringResource(R.string.band_n_freq_desc, n),
             tag = "band-field-freq-$index", imeAction = ImeAction.Next, enabled = true,
             modelText = NumericField.formatFrequency(band.freq), session = session,
             parse = NumericField::parseFrequency, format = NumericField::formatFrequency,
@@ -150,7 +151,7 @@ internal fun BandFieldRow(
     }
     val gain: @Composable (Modifier) -> Unit = { m ->
         NumberField(
-            which = BandField.GAIN, label = "Gain dB", description = "Band $n gain, decibels",
+            which = BandField.GAIN, label = stringResource(R.string.gain_db), description = stringResource(R.string.band_n_gain_desc, n),
             tag = "band-field-gain-$index", imeAction = ImeAction.Next, enabled = band.kind.hasGain(),
             modelText = if (band.kind.hasGain()) NumericField.formatGain(band.gainDb) else "-", session = session,
             parse = NumericField::parseGain, format = NumericField::formatGain,
@@ -160,7 +161,7 @@ internal fun BandFieldRow(
     }
     val q: @Composable (Modifier) -> Unit = { m ->
         NumberField(
-            which = BandField.Q, label = "Q", description = "Band $n Q",
+            which = BandField.Q, label = stringResource(R.string.q_label), description = stringResource(R.string.band_n_q_desc, n),
             tag = "band-field-q-$index", imeAction = ImeAction.Done, enabled = true,
             modelText = NumericField.formatQ(band.q), session = session,
             parse = NumericField::parseQ, format = NumericField::formatQ,
@@ -302,6 +303,7 @@ private fun NumberField(
     }
 
     val isError = message?.first == which
+    val noGainText = stringResource(R.string.no_gain_for_filter)
     OutlinedTextField(
         value = if (enabled) value else TextFieldValue("-"),
         onValueChange = { new ->
@@ -345,7 +347,7 @@ private fun NumberField(
             }
             .semantics {
                 contentDescription = description
-                if (!enabled) stateDescription = "No gain for this filter type"
+                if (!enabled) stateDescription = noGainText
                 val m = message
                 if (m != null && m.first == which) error(m.second)
             }

@@ -1,6 +1,8 @@
 package com.dylenq.eq.shizuku
 
 import android.content.ComponentName
+import com.dylenq.eq.R
+import com.dylenq.eq.ui.UiStrings
 import android.content.Context
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
@@ -63,7 +65,7 @@ class RealShizukuGateway(private val context: Context) : ShizukuGateway {
         return try {
             Shizuku.bindUserService(args, connection)
             val service = withTimeoutOrNull(10_000) { bound.await() }
-                ?: return GrantResult.Failed("Shizuku did not start the helper in time")
+                ?: return GrantResult.Failed(UiStrings.s(R.string.shizuku_timeout, "Shizuku did not start the helper in time"))
             try {
                 // Synchronous binder calls: the helper replies only after `cmd` exits.
                 withContext(Dispatchers.IO) {

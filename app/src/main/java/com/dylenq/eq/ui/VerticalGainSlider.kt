@@ -52,6 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.dylenq.eq.R
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -127,6 +128,9 @@ fun VerticalGainSlider(
     val cd = FreqSpeech.format(frequencyHz)
     val state = GainSpeech.format(gain)
     val current = gain.coerceIn(SliderMath.MIN_DB, SliderMath.MAX_DB)
+    val incLabel = stringResource(R.string.increase_half_db)
+    val decLabel = stringResource(R.string.decrease_half_db)
+    val resetLabel = stringResource(R.string.reset_to_zero)
 
     Box(
         modifier
@@ -139,13 +143,13 @@ fun VerticalGainSlider(
                 progressBarRangeInfo = ProgressBarRangeInfo(current, SliderMath.MIN_DB..SliderMath.MAX_DB, SliderMath.STEPS)
                 setProgress { v -> commitProgress(v); true }
                 customActions = listOf(
-                    CustomAccessibilityAction("Increase by 0.5 decibel") {
+                    CustomAccessibilityAction(incLabel) {
                         commitProgress(curGain.value() + SliderMath.STEP_DB); true
                     },
-                    CustomAccessibilityAction("Decrease by 0.5 decibel") {
+                    CustomAccessibilityAction(decLabel) {
                         commitProgress(curGain.value() - SliderMath.STEP_DB); true
                     },
-                    CustomAccessibilityAction("Reset to zero") {
+                    CustomAccessibilityAction(resetLabel) {
                         curReset.value(); true
                     },
                 )

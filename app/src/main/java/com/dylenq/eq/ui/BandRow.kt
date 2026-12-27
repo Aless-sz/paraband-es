@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -118,7 +119,7 @@ internal fun BandRow(
 
 @Composable
 private fun BandHeader(index: Int, band: Band, selected: Boolean, container: androidx.compose.ui.graphics.Color, actions: BandListActions) {
-    val spoken = "Band ${index + 1}, ${band.kind.label()}, ${NodeSpeech.stateDescription(band, selected = false)}"
+    val spoken = stringResource(R.string.band_n_speech_state, index + 1, band.kind.label(), NodeSpeech.stateDescription(band, selected = false))
     val toggle = { actions.onSelect(if (selected) null else index) }
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = 4.dp),
@@ -132,9 +133,9 @@ private fun BandHeader(index: Int, band: Band, selected: Boolean, container: and
                 .clearAndSetSemantics {
                     testTag = "band-row-$index"
                     contentDescription = spoken
-                    stateDescription = if (selected) "Expanded" else "Collapsed"
+                    stateDescription = if (selected) stringResource(R.string.expanded) else stringResource(R.string.collapsed)
                     role = Role.Button
-                    onClick(label = if (selected) "Collapse" else "Expand") { toggle(); true }
+                    onClick(label = if (selected) stringResource(R.string.collapse) else stringResource(R.string.expand)) { toggle(); true }
                 }
                 ,
             verticalAlignment = Alignment.CenterVertically,
@@ -150,11 +151,12 @@ private fun BandHeader(index: Int, band: Band, selected: Boolean, container: and
                 )
             }
         }
+        val enabledDesc = stringResource(R.string.band_n_enabled, index + 1)
         Switch(
             checked = band.enabled,
             onCheckedChange = { actions.onSetEnabled(index, it) },
             modifier = Modifier
-                .semantics { contentDescription = "Band ${index + 1} enabled" }
+                .semantics { contentDescription = enabledDesc }
                 .testTag("band-switch-$index"),
         )
     }
@@ -194,6 +196,7 @@ private fun KindSelector(index: Int, band: Band, onKind: (Int, FilterKind) -> Un
     var open by remember { mutableStateOf(false) }
     val cs = MaterialTheme.colorScheme
     Box(Modifier.fillMaxWidth()) {
+        val kindDesc = stringResource(R.string.band_n_filter_type, index + 1, band.kind.label())
         Row(
             Modifier
                 .fillMaxWidth()
@@ -202,7 +205,7 @@ private fun KindSelector(index: Int, band: Band, onKind: (Int, FilterKind) -> Un
                 .border(1.dp, cs.outline, MaterialTheme.shapes.small)
                 .clickable(role = Role.DropdownList) { open = true }
                 .padding(start = 16.dp, end = 8.dp)
-                .semantics(mergeDescendants = true) { contentDescription = "Band ${index + 1} filter type, ${band.kind.label()}" }
+                .semantics(mergeDescendants = true) { contentDescription = kindDesc }
                 .testTag("band-kind-$index"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -241,7 +244,7 @@ private fun BandActions(index: Int, band: Band, actions: BandListActions) {
             },
             modifier = Modifier.testTag("band-delete-$index"),
             colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-        ) { Text("Delete band") }
+        ) { Text(stringResource(R.string.delete_band)) }
         Spacer(Modifier.weight(1f))
         IconButton(
             onClick = {

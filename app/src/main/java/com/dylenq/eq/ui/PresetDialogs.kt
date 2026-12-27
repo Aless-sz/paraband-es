@@ -1,6 +1,7 @@
 package com.dylenq.eq.ui
 
 import androidx.compose.foundation.text.KeyboardActions
+import com.dylenq.eq.R
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -78,12 +79,12 @@ internal fun NameDialog(
                     touched = true
                     rejected = null
                 },
-                label = { Text("Name") },
+                label = { Text(stringResource(R.string.preset_name_label)) },
                 singleLine = true,
                 isError = shownError != null,
                 supportingText = {
                     Text(
-                        shownError ?: "Up to ${PresetNames.MAX_NAME_CHARS} characters",
+                        shownError ?: stringResource(R.string.preset_name_hint, PresetNames.MAX_NAME_CHARS),
                         style = MaterialTheme.typography.labelSmall,
                         modifier = if (shownError != null) Modifier.semantics { error(shownError) } else Modifier,
                     )
@@ -99,7 +100,7 @@ internal fun NameDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.testTag("preset-dialog-cancel")) { Text("Cancel") }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("preset-dialog-cancel")) { Text(stringResource(R.string.cancel)) }
         },
     )
 }
@@ -109,17 +110,17 @@ internal fun NameDialog(
 internal fun DeleteDialog(name: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete preset?") },
-        text = { Text("Delete $name? This can't be undone.") },
+        title = { Text(stringResource(R.string.preset_delete_title)) },
+        text = { Text(stringResource(R.string.preset_delete_body, name)) },
         confirmButton = {
             TextButton(
                 onClick = onConfirm,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 modifier = Modifier.testTag("preset-dialog-confirm"),
-            ) { Text("Delete") }
+            ) { Text(stringResource(R.string.delete)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.testTag("preset-dialog-cancel")) { Text("Cancel") }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("preset-dialog-cancel")) { Text(stringResource(R.string.cancel)) }
         },
     )
 }

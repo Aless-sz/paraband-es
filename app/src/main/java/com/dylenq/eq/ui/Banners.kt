@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.dylenq.eq.R
 
@@ -103,8 +104,8 @@ fun BannerSlot(
                 container = MaterialTheme.colorScheme.secondaryContainer,
                 content = MaterialTheme.colorScheme.onSecondaryContainer,
                 icon = R.drawable.ic_info,
-                title = RATIONALE_TITLE,
-                text = RATIONALE_BODY,
+                title = stringResource(R.string.rationale_title),
+                text = stringResource(R.string.rationale_body),
                 actions = {
                     TextButton(
                         onClick = {
@@ -112,7 +113,7 @@ fun BannerSlot(
                             answered = true
                         },
                         modifier = Modifier.testTag("rationale-not-now"),
-                    ) { Text("Not now") }
+                    ) { Text(stringResource(R.string.not_now)) }
                     TextButton(
                         onClick = {
                             prefs.rationaleAnswered = true
@@ -120,7 +121,7 @@ fun BannerSlot(
                             onAllow()
                         },
                         modifier = Modifier.testTag("rationale-allow"),
-                    ) { Text("Allow") }
+                    ) { Text(stringResource(R.string.allow)) }
                 },
             )
             BannerKind.NOTIFICATIONS_OFF -> Banner(
@@ -129,16 +130,16 @@ fun BannerSlot(
                 content = MaterialTheme.colorScheme.onSecondaryContainer,
                 icon = R.drawable.ic_notifications_off,
                 title = null,
-                text = NOTIFICATIONS_OFF_TEXT,
+                text = stringResource(R.string.notifications_off_text),
                 actions = {
-                    TextButton(onClick = onOpenNotificationSettings, modifier = Modifier.testTag("off-open-settings")) { Text("Open settings") }
+                    TextButton(onClick = onOpenNotificationSettings, modifier = Modifier.testTag("off-open-settings")) { Text(stringResource(R.string.open_settings)) }
                     TextButton(
                         onClick = {
                             prefs.offHintDismissed = true
                             offDismissed = true
                         },
                         modifier = Modifier.testTag("off-dismiss"),
-                    ) { Text("Dismiss") }
+                    ) { Text(stringResource(R.string.dismiss)) }
                 },
             )
             null -> {}
@@ -156,7 +157,7 @@ fun NoticeBanner(text: String, onDismiss: () -> Unit) {
         icon = R.drawable.ic_info,
         title = null,
         text = text,
-        actions = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("banner-dismiss")) { Text("Dismiss") } },
+        actions = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("banner-dismiss")) { Text(stringResource(R.string.dismiss)) } },
     )
 }
 

@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -104,7 +105,7 @@ internal fun PresetSheet(
                         contentAlignment = Alignment.CenterStart,
                     ) {
                         Text(
-                            "Presets",
+                            stringResource(R.string.presets_title),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.semantics { heading() },
@@ -118,13 +119,13 @@ internal fun PresetSheet(
                 }
                 // The space below the last row is where a snackbar shows, so it never covers that row's menu.
                 LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = SNACKBAR_SPACE)) {
-                    item(key = "h-builtin") { SectionHeader("Built-in") }
+                    item(key = "h-builtin") { SectionHeader(stringResource(R.string.presets_builtin)) }
                     items(builtIns, key = { it.key }) { p -> PresetRow(p, ui, holder, onDismiss, onRename = { show(PresetDialog.Rename, p.key) }, onDelete = { show(PresetDialog.Delete, p.key) }) }
-                    item(key = "h-user") { SectionHeader("Your presets") }
+                    item(key = "h-user") { SectionHeader(stringResource(R.string.presets_yours)) }
                     if (userPresets.isEmpty()) {
                         item(key = "empty") {
                             Text(
-                                "Save the current sound to reuse it",
+                                stringResource(R.string.presets_save_hint),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).testTag("preset-empty"),
@@ -147,8 +148,8 @@ internal fun PresetSheet(
     when (open) {
         PresetDialog.None -> Unit
         PresetDialog.SaveAs -> NameDialog(
-            title = "Save as new preset",
-            confirmLabel = "Save",
+            title = stringResource(R.string.presets_save_as_new),
+            confirmLabel = stringResource(R.string.save),
             initial = "",
             existingNames = names,
             ownName = null,
@@ -158,8 +159,8 @@ internal fun PresetSheet(
             onDismiss = ::closeDialog,
         )
         PresetDialog.Rename -> if (targetInfo != null) NameDialog(
-            title = "Rename preset",
-            confirmLabel = "Rename",
+            title = stringResource(R.string.presets_rename),
+            confirmLabel = stringResource(R.string.presets_rename_short),
             initial = targetInfo.name,
             existingNames = names,
             ownName = targetInfo.name,
@@ -199,38 +200,38 @@ private fun HeaderActions(ui: EqUiState, holder: UiStateHolder, stacked: Boolean
         if (r.resultCode == Activity.RESULT_OK && uri != null) scope.launch { holder.exportEqUri(resolver, uri) }
     }
     fun launch(l: (Intent) -> Unit, intent: Intent) {
-        try { l(intent) } catch (_: ActivityNotFoundException) { holder.showMessage(ImportExportCopy.NO_PICKER) }
+        try { l(intent) } catch (_: ActivityNotFoundException) { holder.showMessage(ImportExportCopy.noPicker()) }
     }
     val canExport = ui.mode == EqMode.PARAMETRIC
     val activeIsUser = ui.activePresetKey?.startsWith(USER_KEY_PREFIX) == true
     val canSave = activeIsUser && ui.presetModified
-    val saveDisabledState = if (activeIsUser) "Save, no changes to save" else "Save, choose Save as new to name this sound"
+    val saveDisabledState = if (activeIsUser) stringResource(R.string.presets_save_disabled_no_changes) else stringResource(R.string.presets_save_disabled_choose)
     val save: @Composable (Modifier) -> Unit = { m ->
         FilledTonalButton(
             onClick = { holder.savePreset() },
             enabled = canSave,
             modifier = m.heightIn(min = 48.dp).testTag("preset-save")
                 .semantics { if (!canSave) stateDescription = saveDisabledState },
-        ) { Text("Save") }
+        ) { Text(stringResource(R.string.save)) }
     }
     val saveAs: @Composable (Modifier) -> Unit = { m ->
         OutlinedButton(onClick = onSaveAs, modifier = m.heightIn(min = 48.dp).testTag("preset-save-as")) {
-            Text("Save as new\u2026")
+            Text(stringResource(R.string.presets_save_as_new_ellipsis))
         }
     }
     val import: @Composable (Modifier) -> Unit = { m ->
         OutlinedButton(
             onClick = { launch(importLauncher::launch, ImportExportCopy.openDocumentIntent()) },
             modifier = m.heightIn(min = 48.dp).testTag("preset-import"),
-        ) { Text("Import\u2026") }
+        ) { Text(stringResource(R.string.presets_import)) }
     }
     val export: @Composable (Modifier) -> Unit = { m ->
         OutlinedButton(
             onClick = { launch(exportLauncher::launch, ImportExportCopy.createDocumentIntent(ui.activePresetName)) },
             enabled = canExport,
             modifier = m.heightIn(min = 48.dp).testTag("preset-export")
-                .semantics { if (!canExport) stateDescription = ImportExportCopy.EXPORT_DISABLED },
-        ) { Text("Export\u2026") }
+                .semantics { if (!canExport) stateDescription = ImportExportCopy.exportDisabled() },
+        ) { Text(stringResource(R.string.presets_export)) }
     }
     val pad = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
     if (stacked) {
@@ -253,7 +254,7 @@ private fun HeaderActions(ui: EqUiState, holder: UiStateHolder, stacked: Boolean
         }
     }
     Text(
-        if (canExport) ImportExportCopy.EXPORT_NOTE else ImportExportCopy.EXPORT_DISABLED,
+        if (canExport) ImportExportCopy.exportNote() else ImportExportCopy.exportDisabled(),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp),
@@ -286,7 +287,7 @@ private fun PresetRow(
     val active = ui.activePresetKey == p.key
     val edited = active && ui.presetModified
     val bg = if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
-    val desc = p.name + (if (active) ", active" else "") + (if (edited) ", edited" else "")
+    val desc = p.name + (if (active) stringResource(R.string.presets_active) else "") + (if (edited) stringResource(R.string.presets_edited) else "")
     val supportColor = if (active) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         Modifier.fillMaxWidth().background(bg),
@@ -314,7 +315,7 @@ private fun PresetRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (edited) Text("Edited", style = MaterialTheme.typography.labelSmall, color = supportColor)
+                if (edited) Text(stringResource(R.string.edited), style = MaterialTheme.typography.labelSmall, color = supportColor)
             }
             if (active) {
                 Icon(
@@ -332,22 +333,23 @@ private fun PresetRow(
 @Composable
 private fun RowMenu(p: PresetInfo, onRename: () -> Unit, onDelete: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
+    val moreDesc = stringResource(R.string.presets_more_options, p.name)
     Box {
         IconButton(
             onClick = { menu = true },
             modifier = Modifier.size(48.dp).testTag("preset-menu-${p.key}")
-                .semantics { contentDescription = "More options for ${p.name}" },
+                .semantics { contentDescription = moreDesc },
         ) {
             Icon(painterResource(R.drawable.ic_more_vert), contentDescription = null)
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(
-                text = { Text("Rename") },
+                text = { Text(stringResource(R.string.presets_rename_short)) },
                 onClick = { menu = false; onRename() },
                 modifier = Modifier.height(48.dp).testTag("preset-rename"),
             )
             DropdownMenuItem(
-                text = { Text("Delete") },
+                text = { Text(stringResource(R.string.delete)) },
                 onClick = { menu = false; onDelete() },
                 modifier = Modifier.height(48.dp).testTag("preset-delete"),
             )

@@ -1,7 +1,11 @@
 package com.dylenq.eq.service
 
 import android.util.Log
+import com.dylenq.eq.R
+import com.dylenq.eq.ui.UiStrings
 import com.dylenq.eq.core.EqCore
+import com.dylenq.eq.R
+import com.dylenq.eq.ui.UiStrings
 import com.dylenq.eq.core.EqException
 import java.io.File
 import java.nio.file.Files
@@ -21,13 +25,13 @@ sealed interface StoreNotice {
 
 /** The text the runtime shows for a notice from [StateStore.open]. */
 internal fun storeNoticeText(notice: StoreNotice?): String? = when (notice) {
-    is StoreNotice.NewerVersion -> "Saved settings were made by a newer version and were set aside"
-    StoreNotice.Damaged -> "Saved settings were damaged and were set aside"
+    is StoreNotice.NewerVersion -> UiStrings.s(R.string.state_saved_newer, "Saved settings were made by a newer version and were set aside")
+    StoreNotice.Damaged -> UiStrings.s(R.string.state_saved_damaged, "Saved settings were damaged and were set aside")
     is StoreNotice.Repaired ->
         if (notice.backedUp) {
-            "Some saved settings were damaged and were removed. A backup was kept."
+            UiStrings.s(R.string.state_some_damaged_removed_backup, "Some saved settings were damaged and were removed. A backup was kept.")
         } else {
-            "Some saved settings were damaged and were removed."
+            UiStrings.s(R.string.state_some_damaged_removed, "Some saved settings were damaged and were removed.")
         }
     null -> null
 }

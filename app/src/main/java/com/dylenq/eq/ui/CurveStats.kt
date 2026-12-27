@@ -1,5 +1,6 @@
 package com.dylenq.eq.ui
 
+import com.dylenq.eq.R
 import kotlin.math.abs
 
 /** A value on the curve and the frequency where it occurs. */
@@ -50,7 +51,7 @@ object CurveStats {
     fun caption(freqs: FloatArray, ideal: FloatArray, achieved: FloatArray): String? {
         val d = maxDiff(freqs, ideal, achieved)
         if (!captionVisible(d.db)) return null
-        return "Actual differs from target by up to ${DbFormat.magnitude(d.db)} dB near ${FreqFormat.withUnit(d.hz)}."
+        return UiStrings.s(R.string.caption_diff, "Actual differs from target by up to %s dB near %s.", DbFormat.magnitude(d.db), FreqFormat.withUnit(d.hz))
     }
 
     fun isOver(headroomDb: Float) = headroomDb < OVER_THRESHOLD_DB
@@ -58,9 +59,9 @@ object CurveStats {
     /** "Headroom 3.5 dB", or "Over by 2.5 dB" below -0.05 dB. */
     fun headroomText(headroomDb: Float): String =
         if (isOver(headroomDb)) {
-            "Over by ${DbFormat.magnitude(-headroomDb)} dB"
+            UiStrings.s(R.string.over_by, "Over by %s", DbFormat.magnitude(-headroomDb) + " dB")
         } else {
-            "Headroom ${DbFormat.magnitude(headroomDb.coerceAtLeast(0f))} dB"
+            UiStrings.s(R.string.headroom_db, "Headroom %s dB", DbFormat.magnitude(headroomDb.coerceAtLeast(0f)))
         }
 
     /** Index runs where achieved exceeds the clip level at -preamp. */
@@ -82,15 +83,15 @@ object CurveStats {
 
     /** Semantics state text for the plot node. */
     fun stateDescription(freqs: FloatArray, ideal: FloatArray, achieved: FloatArray, bypass: Boolean): String {
-        if (bypass) return "Equalizer is off. Curve not applied."
+        if (bypass) return UiStrings.s(R.string.eq_off_curve, "Equalizer is off. Curve not applied.")
         val p = peak(freqs, achieved)
         val t = trough(freqs, achieved)
         val sb = StringBuilder()
-        sb.append("Peak ${GainSpeech.format(p.db)} at ${FreqSpeech.format(p.hz)}. ")
-        sb.append("Lowest ${GainSpeech.format(t.db)} at ${FreqSpeech.format(t.hz)}.")
+        sb.append(UiStrings.s(R.string.peak_at, "Peak %s at %s.", GainSpeech.format(p.db), FreqSpeech.format(p.hz))).append(" ")
+        sb.append(UiStrings.s(R.string.lowest_at, "Lowest %s at %s.", GainSpeech.format(t.db), FreqSpeech.format(t.hz)))
         val d = maxDiff(freqs, ideal, achieved)
         if (captionVisible(d.db)) {
-            sb.append(" Actual differs from target by up to ${GainSpeech.magnitude(d.db)} near ${FreqSpeech.format(d.hz)}.")
+            sb.append(" ").append(UiStrings.s(R.string.caption_diff_speech, "Actual differs from target by up to %s near %s.", GainSpeech.magnitude(d.db), FreqSpeech.format(d.hz)))
         }
         return sb.toString()
     }

@@ -1,6 +1,7 @@
 package com.dylenq.eq.ui
 
 import android.content.Intent
+import com.dylenq.eq.R
 import com.dylenq.eq.core.EqException
 import com.dylenq.eq.core.ImportKind
 import com.dylenq.eq.core.ImportReport
@@ -15,6 +16,14 @@ internal object ImportExportCopy {
     const val EXPORT_FAILED = "Couldn't save the file."
     const val NO_PICKER = "No file picker is available on this device."
 
+    fun notAnEqFile(): String = UiStrings.s(R.string.import_not_eq, NOT_AN_EQ_FILE)
+    fun tooLarge(): String = UiStrings.s(R.string.import_too_large, TOO_LARGE)
+    fun unreadable(): String = UiStrings.s(R.string.import_unreadable, UNREADABLE)
+    fun exportNote(): String = UiStrings.s(R.string.export_note, EXPORT_NOTE)
+    fun exportDisabled(): String = UiStrings.s(R.string.export_disabled, EXPORT_DISABLED)
+    fun exportFailed(): String = UiStrings.s(R.string.export_failed, EXPORT_FAILED)
+    fun noPicker(): String = UiStrings.s(R.string.no_picker, NO_PICKER)
+
     /** The system document picker for an EQ file. Documents the user picks need no storage permission. */
     fun openDocumentIntent(): Intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
         addCategory(Intent.CATEGORY_OPENABLE)
@@ -28,15 +37,17 @@ internal object ImportExportCopy {
     fun createDocumentIntent(presetName: String?): Intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
         addCategory(Intent.CATEGORY_OPENABLE)
         type = "text/plain"
-        putExtra(Intent.EXTRA_TITLE, "${presetName ?: "EQ"} ParametricEQ.txt")
+        putExtra(Intent.EXTRA_TITLE, "${presetName ?: UiStrings.s(R.string.eq_default_name, "EQ")} ParametricEQ.txt")
     }
 
     /** "Imported HD650, 5 filters, 2 skipped, 1 clamped": skipped and clamped appear only when not zero. */
-    fun importedMessage(name: String, filters: Int, skipped: Int, clamped: Int, noun: String = "filter"): String = buildString {
-        append("Imported ").append(name).append(", ").append(filters).append(' ').append(noun)
-        if (filters != 1) append('s')
-        if (skipped > 0) append(", ").append(skipped).append(" skipped")
-        if (clamped > 0) append(", ").append(clamped).append(" clamped")
+    fun importedMessage(name: String, filters: Int, skipped: Int, clamped: Int, noun: String = "filter"): String {
+        val nounText = if (filters == 1) noun else UiStrings.s(R.string.noun_filters, "filters")
+        val base = UiStrings.s(R.string.imported_msg, "Imported %s, %d %s", name, filters, nounText)
+        val sb = StringBuilder(base)
+        if (skipped > 0) sb.append(UiStrings.s(R.string.imported_skipped, ", %d skipped", skipped))
+        if (clamped > 0) sb.append(UiStrings.s(R.string.imported_clamped, ", %d clamped", clamped))
+        return sb.toString()
     }
 
     fun importedMessage(report: ImportReport): String = importedMessage(
@@ -44,13 +55,13 @@ internal object ImportExportCopy {
         report.filters.toInt(),
         report.skipped.toInt(),
         report.clamped.toInt(),
-        noun = if (report.kind == ImportKind.GRAPHIC) "band" else "filter",
+        noun = if (report.kind == ImportKind.GRAPHIC) UiStrings.s(R.string.noun_band, "band") else UiStrings.s(R.string.noun_filter, "filter"),
     )
 
     fun importErrorText(e: Throwable): String = when (e) {
-        is EqException.NotAnEqFile -> NOT_AN_EQ_FILE
-        is EqException.FileTooLarge -> TOO_LARGE
-        is EqException.TooManyPresets -> PresetNames.TOO_MANY
-        else -> UNREADABLE
+        is EqException.NotAnEqFile -> notAnEqFile()
+        is EqException.FileTooLarge -> tooLarge()
+        is EqException.TooManyPresets -> PresetNames.tooMany()
+        else -> unreadable()
     }
 }

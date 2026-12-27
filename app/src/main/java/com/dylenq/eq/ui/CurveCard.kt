@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -121,9 +122,9 @@ private data class CurveView(
             val over = CurveStats.isOver(s.headroomAfterPreampDb)
             val h = s.headroomAfterPreampDb
             val speech = if (over) {
-                "Over by ${GainSpeech.magnitude(-h)}"
+                UiStrings.s(R.string.over_by, "Over by %s", GainSpeech.magnitude(-h))
             } else {
-                "Headroom ${GainSpeech.magnitude(h.coerceAtLeast(0f))}"
+                UiStrings.s(R.string.headroom_speech, "Headroom %s", GainSpeech.magnitude(h.coerceAtLeast(0f)))
             }
             return CurveView(
                 bypass = s.bypass,
@@ -134,9 +135,9 @@ private data class CurveView(
                 headroomSpeech = speech,
                 over = over,
                 stateDescription = when {
-                    s.curveError -> "Curve unavailable"
-                    s.bypass -> "Equalizer is off. Curve not applied."
-                    c == null -> "No curve yet"
+                    s.curveError -> UiStrings.s(R.string.curve_unavailable, "Curve unavailable")
+                    s.bypass -> UiStrings.s(R.string.eq_off_curve, "Equalizer is off. Curve not applied.")
+                    c == null -> UiStrings.s(R.string.no_curve_yet, "No curve yet")
                     else -> CurveStats.stateDescription(c.freqsHz, c.idealDb, c.achievedDb, bypass = false)
                 },
             )
@@ -170,6 +171,7 @@ fun CurveCard(
     dropEmptyFooter: Boolean = false,
 ) {
     val view by remember(state) { derivedStateOf { CurveView.from(state()) } }
+    val freqDesc = stringResource(R.string.freq_response_desc)
     val reduced = rememberReducedMotion()
 
     // Y window: hysteresis decided here, animated below. Frozen while a slider is dragged.
@@ -232,7 +234,7 @@ fun CurveCard(
                         .matchParentSize()
                         .testTag("curve")
                         .semantics {
-                            contentDescription = "Frequency response, 20 hertz to 20 kilohertz"
+                            contentDescription = freqDesc
                             stateDescription = view.stateDescription
                         },
                 )
@@ -277,7 +279,7 @@ fun CurveCard(
                             .padding(start = PlotInsetLeft + 8.dp, top = PlotInsetTop + 8.dp)
                             .testTag("bypassed_chip"),
                     ) {
-                        Text("Bypassed", style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp), modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                        Text(stringResource(R.string.bypassed), style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp), modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
                     }
                 }
                 if (view.curveError) {
@@ -285,7 +287,7 @@ fun CurveCard(
                         Modifier.matchParentSize().padding(PlotInsetLeft, PlotInsetTop, PlotInsetRight, PlotInsetBottom),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("Curve unavailable", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.curve_unavailable), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -302,7 +304,7 @@ fun CurveCard(
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
                     .height(48.dp)
-                    .clickable(role = Role.Button, onClickLabel = "About target and actual curves") { showDialog = true }
+                    .clickable(role = Role.Button, onClickLabel = stringResource(R.string.about_target_actual)) { showDialog = true }
                     .padding(start = 16.dp, end = 16.dp, top = 48.dp - footer)
                     .testTag("caption"),
                 verticalAlignment = Alignment.CenterVertically,
@@ -316,7 +318,7 @@ fun CurveCard(
                 )
                 Icon(
                     painterResource(R.drawable.ic_info),
-                    contentDescription = "About target and actual curves",
+                    contentDescription = stringResource(R.string.about_target_actual),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp),
                 )
@@ -328,11 +330,11 @@ fun CurveCard(
     if (showDialog) {
         AlertDialog(
             onDismissRequest = { showDialog = false },
-            title = { Text("Target and actual curves") },
+            title = { Text(stringResource(R.string.target_actual_title)) },
             text = {
-                Text("Target is the curve you set. Actual is what Android's equalizer can deliver. They differ most for narrow changes at low frequencies.")
+                Text(stringResource(R.string.target_actual_body))
             },
-            confirmButton = { TextButton(onClick = { showDialog = false }) { Text("Got it") } },
+            confirmButton = { TextButton(onClick = { showDialog = false }) { Text(stringResource(R.string.got_it)) } },
         )
     }
 }
@@ -347,14 +349,14 @@ private fun CurveLegend(showTarget: Boolean) {
                 Canvas(Modifier.width(16.dp).height(8.dp)) {
                     drawLine(cs.onSurfaceVariant, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))
                 }
-                Text("Target", style = style, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Clip)
+                Text(stringResource(R.string.target), style = style, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Clip)
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Canvas(Modifier.width(16.dp).height(8.dp)) {
                 drawLine(cs.primary, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 2.5.dp.toPx(), StrokeCap.Round)
             }
-            Text("Actual", style = style, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Clip)
+            Text(stringResource(R.string.actual), style = style, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Clip)
         }
     }
 }

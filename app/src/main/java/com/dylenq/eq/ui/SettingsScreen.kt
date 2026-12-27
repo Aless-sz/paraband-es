@@ -47,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -120,7 +121,7 @@ fun SettingsScreen(
     val sessions = remember(status.sessions) { SessionCopy.sorted(status.sessions) }
     val apps = remember(status.apps) { AppsCopy.sorted(status.apps) { labels.label(it) } }
     val devices = remember(status.devices) { DevicesCopy.sorted(status.devices) }
-    val engineBandsLine = status.engineMaxBands?.let { "Engine bands: $it (measured)" } ?: "Engine bands: not measured yet"
+    val engineBandsLine = status.engineMaxBands?.let { stringResource(R.string.engine_bands_measured, it) } ?: stringResource(R.string.engine_bands_unmeasured)
     val aboutLine = remember {
         val app = try {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "unknown"
@@ -139,10 +140,10 @@ fun SettingsScreen(
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TopAppBar(
-                title = { Text("Settings", style = MaterialTheme.typography.titleLarge) },
+                title = { Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.size(48.dp).testTag("settings-back")) {
-                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")
+                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back))
                     }
                 },
                 expandedHeight = spec.topBarHeightDp.dp,
@@ -164,12 +165,12 @@ fun SettingsScreen(
                         }
                     }
                 }
-                item(key = "h-audio") { SectionHeader("Audio") }
+                item(key = "h-audio") { SectionHeader(stringResource(R.string.section_audio)) }
                 item(key = "global") {
                     SettingsSwitchRow(
                         tag = "global-mode",
-                        title = GLOBAL_MODE_TITLE,
-                        supporting = GLOBAL_MODE_SUPPORTING,
+                        title = stringResource(R.string.global_mode_title),
+                        supporting = stringResource(R.string.global_mode_supporting),
                         checked = globalOn,
                         onChange = { on ->
                             pending = on
@@ -180,8 +181,8 @@ fun SettingsScreen(
                 item(key = "boot") {
                     SettingsSwitchRow(
                         tag = "start-on-boot",
-                        title = START_ON_BOOT_TITLE,
-                        supporting = START_ON_BOOT_SUPPORTING,
+                        title = stringResource(R.string.start_on_boot_title),
+                        supporting = stringResource(R.string.start_on_boot_supporting),
                         checked = startOnBoot,
                         onChange = { on ->
                             startOnBoot = on
@@ -189,7 +190,7 @@ fun SettingsScreen(
                         },
                     )
                 }
-                item(key = "h-tracking") { SectionHeader("Advanced player tracking") }
+                item(key = "h-tracking") { SectionHeader(stringResource(R.string.section_advanced_tracking)) }
                 item(key = "tracking") {
                     TrackingSection(
                         checked = trackingOn,
@@ -203,7 +204,7 @@ fun SettingsScreen(
                     )
                 }
                 item(key = "h-apps") {
-                    SectionHeader("Apps", count = if (apps.isEmpty()) null else AppsCopy.countText(apps.size), countTag = "apps-count")
+                    SectionHeader(stringResource(R.string.section_apps), count = if (apps.isEmpty()) null else AppsCopy.countText(apps.size), countTag = "apps-count")
                 }
                 item(key = "apps-notes") { AppsNotes(globalOn = status.globalMode) }
                 if (apps.isEmpty()) {
@@ -222,7 +223,7 @@ fun SettingsScreen(
                 }
                 item(key = "h-devices") {
                     SectionHeader(
-                        "Output devices",
+                        stringResource(R.string.section_output_devices),
                         count = if (devices.isEmpty()) null else DevicesCopy.countText(devices.size),
                         countTag = "devices-count",
                     )
@@ -242,7 +243,7 @@ fun SettingsScreen(
                 }
                 item(key = "h-sessions") {
                     SectionHeader(
-                        "Detected audio sessions",
+                        stringResource(R.string.section_sessions),
                         count = if (sessions.isEmpty()) null else SessionCopy.countText(sessions.size),
                     )
                 }
@@ -254,7 +255,7 @@ fun SettingsScreen(
                         SessionRow(info, key?.let { presetNames[it] })
                     }
                 }
-                item(key = "h-about") { SectionHeader("About") }
+                item(key = "h-about") { SectionHeader(stringResource(R.string.section_about)) }
                 item(key = "engine-bands") { EngineBandsRow(engineBandsLine) }
                 item(key = "about") { AboutRow(aboutLine) }
                 item(key = "privacy") { PrivacyRow { privacyOpen = true } }
@@ -277,8 +278,8 @@ private fun TrackingSection(
     Column(Modifier.testTag("player-tracking")) {
         SettingsSwitchRow(
             tag = "player-tracking-row",
-            title = TrackingCopy.TITLE,
-            supporting = TrackingCopy.SUPPORTING,
+            title = TrackingCopy.title(),
+            supporting = TrackingCopy.supporting(),
             checked = checked,
             onChange = onChange,
         )
@@ -303,8 +304,8 @@ private fun NeedsPermissionBlock(packageName: String, onShizuku: suspend () -> S
     var shizukuMessage by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(TrackingCopy.WHY, style = MaterialTheme.typography.bodyMedium)
-        Text(TrackingCopy.NEEDS_COMPUTER, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(TrackingCopy.why(), style = MaterialTheme.typography.bodyMedium)
+        Text(TrackingCopy.needsComputer(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SelectionContainer {
             Text(
                 command,
@@ -320,7 +321,7 @@ private fun NeedsPermissionBlock(packageName: String, onShizuku: suspend () -> S
                     copied = true
                 },
                 modifier = Modifier.heightIn(min = 48.dp).testTag("tracking-copy"),
-            ) { Text(if (copied) TrackingCopy.COPIED else TrackingCopy.COPY_LABEL) }
+            ) { Text(if (copied) TrackingCopy.copied() else TrackingCopy.copyLabel()) }
             OutlinedButton(
                 enabled = !busy,
                 onClick = {
@@ -335,7 +336,7 @@ private fun NeedsPermissionBlock(packageName: String, onShizuku: suspend () -> S
                     }
                 },
                 modifier = Modifier.heightIn(min = 48.dp).testTag("tracking-shizuku"),
-            ) { Text(TrackingCopy.SHIZUKU_LABEL) }
+            ) { Text(TrackingCopy.shizukuLabel()) }
         }
         shizukuMessage?.let {
             Text(
@@ -372,13 +373,14 @@ private fun SectionHeader(title: String, count: String? = null, countTag: String
 
 @Composable
 private fun SettingsSwitchRow(tag: String, title: String, supporting: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    val stateDesc = if (checked) stringResource(R.string.on) else stringResource(R.string.off)
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 72.dp)
             .testTag(tag)
             .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
-            .semantics { stateDescription = if (checked) "On" else "Off" }
+            .semantics { stateDescription = stateDesc }
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -430,10 +432,10 @@ private fun SessionRow(info: SessionInfo, presetName: String? = null) {
 @Composable
 private fun AppsNotes(globalOn: Boolean) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("apps-notes")) {
-        Text(AppsCopy.FOLLOW_NOTE, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(AppsCopy.followNote(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (globalOn) {
             Text(
-                AppsCopy.GLOBAL_NOTE,
+                AppsCopy.globalNote(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.testTag("apps-global-note"),
@@ -449,9 +451,9 @@ private fun AppsEmptyBlock() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(AppsCopy.EMPTY_TITLE, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        Text(AppsCopy.emptyTitle(), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         Text(
-            AppsCopy.EMPTY_BODY,
+            AppsCopy.emptyBody(),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -478,15 +480,16 @@ private fun AppRow(
                     Text(app.pkg, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (app.playingNow) {
-                    Text("Playing now", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.playing_now), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+            val appStateDesc = if (app.enabled) stringResource(R.string.on) else stringResource(R.string.off)
             Box(
                 Modifier
                     .size(48.dp)
                     .testTag("app-switch-${app.pkg}")
                     .toggleable(value = app.enabled, role = Role.Switch, onValueChange = onEnabled)
-                    .semantics { stateDescription = if (app.enabled) "On" else "Off" },
+                    .semantics { stateDescription = appStateDesc },
                 contentAlignment = Alignment.Center,
             ) {
                 Switch(checked = app.enabled, onCheckedChange = null)
@@ -499,7 +502,7 @@ private fun AppRow(
             ) { Text(presetText) }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(
-                    text = { Text(AppsCopy.DEFAULT_PRESET) },
+                    text = { Text(AppsCopy.defaultPreset()) },
                     onClick = { menuOpen = false; onPreset(null) },
                     modifier = Modifier.testTag("app-preset-${app.pkg}-live"),
                 )
@@ -518,7 +521,7 @@ private fun AppRow(
 @Composable
 private fun DevicesNote() {
     Text(
-        DevicesCopy.NOTE,
+        DevicesCopy.note(),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("devices-note"),
@@ -532,9 +535,9 @@ private fun DevicesEmptyBlock() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(DevicesCopy.EMPTY_TITLE, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        Text(DevicesCopy.emptyTitle(), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         Text(
-            DevicesCopy.EMPTY_BODY,
+            DevicesCopy.emptyBody(),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -555,7 +558,7 @@ private fun DeviceRow(
         Text(device.name, style = MaterialTheme.typography.bodyLarge)
         if (device.current) {
             Text(
-                DevicesCopy.CURRENT,
+                DevicesCopy.current(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.testTag("device-current-${device.key}"),
@@ -568,7 +571,7 @@ private fun DeviceRow(
             ) { Text(presetText) }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(
-                    text = { Text(DevicesCopy.NO_PRESET) },
+                    text = { Text(DevicesCopy.noPreset()) },
                     onClick = { menuOpen = false; onPreset(null) },
                     modifier = Modifier.testTag("device-preset-${device.key}-none"),
                 )
@@ -591,9 +594,9 @@ private fun SessionsEmptyBlock() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(SESSIONS_EMPTY_TITLE, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.sessions_empty_title), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         Text(
-            SESSIONS_EMPTY_BODY,
+            stringResource(R.string.sessions_empty_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -614,7 +617,7 @@ private fun EngineBandsRow(line: String) {
 @Composable
 private fun AboutRow(line: String) {
     Column(Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 12.dp).testTag("about-row")) {
-        Text("Paraband", style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.bodyLarge)
         Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

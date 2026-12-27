@@ -1,6 +1,8 @@
 package com.dylenq.eq.shizuku
 
 import android.content.Context
+import com.dylenq.eq.R
+import com.dylenq.eq.ui.UiStrings
 import kotlin.system.exitProcess
 
 /**
@@ -12,7 +14,7 @@ class GrantService(context: Context) : IGrantService.Stub() {
 
     override fun grantDump(pkg: String?, user: Int): String {
         val argv = GrantCommand.argv(pkg ?: "", ownId, user)
-            ?: return GrantCommand.encode(1, "refused: not this app's package")
+            ?: return GrantCommand.encode(1, UiStrings.s(R.string.shizuku_refused_pkg, "refused: not this app's package"))
         return try {
             val p = ProcessBuilder(argv).redirectErrorStream(true).start()
             val out = p.inputStream.bufferedReader().use { it.readText() }

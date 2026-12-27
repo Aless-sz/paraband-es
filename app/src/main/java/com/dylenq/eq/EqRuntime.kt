@@ -4,6 +4,7 @@ import android.media.AudioManager
 import android.os.Build
 import android.media.AudioTrack
 import android.util.Log
+import com.dylenq.eq.ui.UiStrings
 import com.dylenq.eq.core.EngineParams
 import com.dylenq.eq.core.EqCore
 import com.dylenq.eq.core.EqException
@@ -405,7 +406,7 @@ class EqRuntime(
             null
         } catch (t: Throwable) {
             Log.w("EQ-SVC", "set app preset failed: ${t.javaClass.name}: ${t.message}")
-            val text = "That preset no longer exists."
+            val text = UiStrings.s(R.string.preset_gone, "That preset no longer exists.")
             _status.update { it.copy(notice = text) }
             text
         }
@@ -419,7 +420,7 @@ class EqRuntime(
             null
         } catch (t: Throwable) {
             Log.w("EQ-SVC", "set device preset failed: ${t.javaClass.name}: ${t.message}")
-            val text = "That preset no longer exists."
+            val text = UiStrings.s(R.string.preset_gone, "That preset no longer exists.")
             _status.update { it.copy(notice = text) }
             text
         }
@@ -470,7 +471,7 @@ class EqRuntime(
     private fun onGlobalRejected(reason: String) {
         settings.globalMode = false
         // globalMode goes false in the same update, so a seeded "on" never shows next to the notice.
-        _status.update { it.copy(globalMode = false, notice = "Global mode turned off: this phone rejected it ($reason)") }
+        _status.update { it.copy(globalMode = false, notice = UiStrings.s(R.string.global_rejected, "Global mode turned off: this phone rejected it (%s)", reason)) }
     }
 
     // Worker only: trailing debounce, each apply pushes the deadline out.
@@ -493,12 +494,12 @@ class EqRuntime(
         try {
             st.save(core)
             saveFailureShown = false
-            _status.update { if (it.notice == SAVE_FAILED_NOTICE) it.copy(notice = null) else it }
+            _status.update { if (it.notice == UiStrings.s(R.string.save_failed_notice, SAVE_FAILED_NOTICE)) it.copy(notice = null) else it }
         } catch (t: Throwable) {
             needsSave = true
             Log.w("EQ-SVC", "state save failed: ${t.javaClass.name}: ${t.message}")
             // Once per run of failures, so a dismissed notice does not come back with every retry.
-            if (!saveFailureShown) _status.update { it.copy(notice = SAVE_FAILED_NOTICE) }
+            if (!saveFailureShown) _status.update { it.copy(notice = UiStrings.s(R.string.save_failed_notice, SAVE_FAILED_NOTICE)) }
             saveFailureShown = true
             restartSaveTimer(SAVE_RETRY_MS)
         }

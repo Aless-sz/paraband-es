@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.dylenq.eq.R
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -30,19 +31,19 @@ internal const val NOTICES_ASSET = "THIRD-PARTY-NOTICES.txt"
 internal const val PRIVACY_ASSET = "PRIVACY-POLICY.txt"
 
 @Composable
-internal fun LicensesRow(onClick: () -> Unit) = TextRow("Licenses", "Open source software in Paraband", "licenses-row", onClick)
+internal fun LicensesRow(onClick: () -> Unit) = TextRow(stringResource(R.string.licenses_title), stringResource(R.string.licenses_supporting), "licenses-row", onClick)
 
 @Composable
-internal fun PrivacyRow(onClick: () -> Unit) = TextRow("Privacy policy", "Nothing leaves your phone", "privacy-row", onClick)
+internal fun PrivacyRow(onClick: () -> Unit) = TextRow(stringResource(R.string.privacy_title), stringResource(R.string.privacy_supporting), "privacy-row", onClick)
 
 @Composable
 internal fun LicensesDialog(onDismiss: () -> Unit) = AssetTextDialog(
-    "Licenses", NOTICES_ASSET, "The license notices could not be read. They are at github.com/dylenq/paraband.", "licenses-text", onDismiss,
+    stringResource(R.string.licenses_title), NOTICES_ASSET, stringResource(R.string.licenses_unreadable), "licenses-text", onDismiss,
 )
 
 @Composable
 internal fun PrivacyDialog(onDismiss: () -> Unit) = AssetTextDialog(
-    "Privacy policy", PRIVACY_ASSET, "The privacy policy could not be read. It is at github.com/dylenq/paraband.", "privacy-text", onDismiss,
+    stringResource(R.string.privacy_title), PRIVACY_ASSET, stringResource(R.string.privacy_unreadable), "privacy-text", onDismiss,
 )
 
 @Composable
@@ -75,7 +76,7 @@ private fun AssetTextDialog(title: String, asset: String, fallback: String, tag:
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
         title = { Text(title) },
         text = {
             LazyColumn(Modifier.fillMaxWidth().testTag(tag)) {

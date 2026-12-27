@@ -1,5 +1,6 @@
 package com.dylenq.eq.ui
 
+import com.dylenq.eq.R
 import java.math.BigDecimal
 import java.math.MathContext
 import kotlin.math.abs
@@ -30,7 +31,8 @@ object FreqFormat {
     /** "100 Hz" or "1 kHz": the label with its unit. */
     fun withUnit(hz: Float): String {
         val f = format(hz)
-        return if (f.endsWith("k")) f.dropLast(1) + " kHz" else "$f Hz"
+        return if (f.endsWith("k")) UiStrings.s(R.string.freq_unit_khz, "%s kHz", f.dropLast(1))
+        else UiStrings.s(R.string.freq_unit_hz, "%s Hz", f)
     }
 }
 
@@ -38,7 +40,7 @@ object FreqFormat {
 object GainFormat {
     fun format(db: Float): String {
         val t = tenths(db)
-        if (t == 0) return "0 dB"
+        if (t == 0) return UiStrings.s(R.string.gain_zero, "0 dB")
         val sign = if (t > 0) "+" else "−"
         val a = abs(t)
         return "$sign${a / 10}.${a % 10} dB"
@@ -61,7 +63,8 @@ object DbFormat {
 object FreqSpeech {
     fun format(hz: Float): String {
         val f = FreqFormat.format(hz)
-        return if (f.endsWith("k")) f.dropLast(1) + " kilohertz" else "$f hertz"
+        return if (f.endsWith("k")) UiStrings.s(R.string.freq_speech_khz, "%s kilohertz", f.dropLast(1))
+        else UiStrings.s(R.string.freq_speech_hz, "%s hertz", f)
     }
 }
 
@@ -69,35 +72,38 @@ object FreqSpeech {
 object GainSpeech {
     fun format(db: Float): String {
         val t = tenths(db)
-        if (t == 0) return "0 decibels"
+        if (t == 0) return UiStrings.s(R.string.gain_speech_zero, "0 decibels")
         val a = abs(t)
         val num = if (a % 10 == 0) "${a / 10}" else "${a / 10}.${a % 10}"
-        return "${if (t > 0) "plus" else "minus"} $num ${if (a == 10) "decibel" else "decibels"}"
+        val unit = if (a == 10) UiStrings.s(R.string.decibel, "decibel") else UiStrings.s(R.string.decibels, "decibels")
+        return if (t > 0) UiStrings.s(R.string.gain_speech_plus, "plus %s %s", num, unit)
+        else UiStrings.s(R.string.gain_speech_minus, "minus %s %s", num, unit)
     }
 
     /** Unsigned magnitude, e.g. "2.3 decibels". */
     fun magnitude(db: Float): String {
         val a = abs(tenths(db))
         val num = if (a % 10 == 0) "${a / 10}" else "${a / 10}.${a % 10}"
-        return "$num ${if (a == 10) "decibel" else "decibels"}"
+        val unit = if (a == 10) UiStrings.s(R.string.decibel, "decibel") else UiStrings.s(R.string.decibels, "decibels")
+        return UiStrings.s(R.string.gain_magnitude, "%s %s", num, unit)
     }
 }
 
 /** Balance label: "L 30", "Centre", "R 30" (no minus sign). [percent] is whole percent -100..100. */
 object BalanceFormat {
     fun format(percent: Int): String = when {
-        percent < 0 -> "L ${abs(percent)}"
-        percent > 0 -> "R $percent"
-        else -> "Centre"
+        percent < 0 -> UiStrings.s(R.string.balance_left, "L %d", abs(percent))
+        percent > 0 -> UiStrings.s(R.string.balance_right, "R %d", percent)
+        else -> UiStrings.s(R.string.balance_centre, "Centre")
     }
 }
 
 /** Spoken balance: "30 percent left", "centred", "30 percent right". */
 object BalanceSpeech {
     fun format(percent: Int): String = when {
-        percent < 0 -> "${abs(percent)} percent left"
-        percent > 0 -> "$percent percent right"
-        else -> "centred"
+        percent < 0 -> UiStrings.s(R.string.balance_speech_left, "%d percent left", abs(percent))
+        percent > 0 -> UiStrings.s(R.string.balance_speech_right, "%d percent right", percent)
+        else -> UiStrings.s(R.string.balance_speech_centre, "centred")
     }
 }
 

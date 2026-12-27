@@ -54,6 +54,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import com.dylenq.eq.R
 import com.dylenq.eq.core.Band
 import com.dylenq.eq.core.FilterKind
 
@@ -431,6 +432,19 @@ fun CurveInteractionLayer(
 
     // 100 ms grow of the dragged node (instant under reduced motion); read inside the draw phase.
     val reduced = rememberReducedMotion()
+    val addBandLabel = stringResource(R.string.add_band)
+    val selectBandLabel = stringResource(R.string.select_band)
+    val openMenuLabel = stringResource(R.string.open_menu)
+    val incGainLabel = stringResource(R.string.increase_gain)
+    val decGainLabel = stringResource(R.string.decrease_gain)
+    val upFreqLabel = stringResource(R.string.move_up_freq)
+    val downFreqLabel = stringResource(R.string.move_down_freq)
+    val incQLabel = stringResource(R.string.increase_q)
+    val decQLabel = stringResource(R.string.decrease_q)
+    val changeTypeLabel = stringResource(R.string.change_type)
+    val disableLabel = stringResource(R.string.disable)
+    val enableLabel = stringResource(R.string.enable)
+    val deleteBandLabel = stringResource(R.string.delete_band)
     val draggingState = rememberUpdatedState(dragging)
     val grow = remember { Animatable(0f) }
     val isDragging = draggingState.value() != null
@@ -446,7 +460,7 @@ fun CurveInteractionLayer(
             .testTag("peq-plot")
             .semantics {
                 customActions = listOf(
-                    CustomAccessibilityAction("Add band") {
+                    CustomAccessibilityAction(addBandLabel) {
                         onAddBandFromListState.value()
                         true
                     },
@@ -548,42 +562,42 @@ fun CurveInteractionLayer(
                     stateDescription = NodeSpeech.stateDescription(b, isSelected)
                     this.selected = isSelected
                     role = Role.Button
-                    onClick(label = "Select band") {
+                    onClick(label = selectBandLabel) {
                         onSelectState.value(i)
                         true
                     }
-                    onLongClick(label = "Open menu") {
+                    onLongClick(label = openMenuLabel) {
                         openMenu(i)
                         true
                     }
                     customActions = buildList {
                         if (b.kind.hasGain()) {
-                            add(CustomAccessibilityAction("Increase gain") {
+                            add(CustomAccessibilityAction(incGainLabel) {
                                 onNudgeGainState.value(i, 0.5f); true
                             })
-                            add(CustomAccessibilityAction("Decrease gain") {
+                            add(CustomAccessibilityAction(decGainLabel) {
                                 onNudgeGainState.value(i, -0.5f); true
                             })
                         }
-                        add(CustomAccessibilityAction("Move up in frequency") {
+                        add(CustomAccessibilityAction(upFreqLabel) {
                             onNudgeFrequencyState.value(i, 1); true
                         })
-                        add(CustomAccessibilityAction("Move down in frequency") {
+                        add(CustomAccessibilityAction(downFreqLabel) {
                             onNudgeFrequencyState.value(i, -1); true
                         })
-                        add(CustomAccessibilityAction("Increase Q") {
+                        add(CustomAccessibilityAction(incQLabel) {
                             onScaleQState.value(i, 1.12f); true
                         })
-                        add(CustomAccessibilityAction("Decrease Q") {
+                        add(CustomAccessibilityAction(decQLabel) {
                             onScaleQState.value(i, 1f / 1.12f); true
                         })
-                        add(CustomAccessibilityAction("Change type") {
+                        add(CustomAccessibilityAction(changeTypeLabel) {
                             openMenu(i); true
                         })
-                        add(CustomAccessibilityAction(if (b.enabled) "Disable" else "Enable") {
+                        add(CustomAccessibilityAction(if (b.enabled) disableLabel else enableLabel) {
                             onSetEnabledState.value(i, !b.enabled); true
                         })
-                        add(CustomAccessibilityAction("Delete band") {
+                        add(CustomAccessibilityAction(deleteBandLabel) {
                             onDeleteBandState.value(i); true
                         })
                     }

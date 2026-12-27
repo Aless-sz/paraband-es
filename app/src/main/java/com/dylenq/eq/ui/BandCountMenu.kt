@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -24,12 +25,14 @@ import com.dylenq.eq.R
 /** The graphic band counts the core supports, in menu order. */
 val BAND_COUNTS: List<Int> = listOf(5, 10, 15, 31)
 
-private fun label(n: Int) = "$n bands"
+@Composable
+private fun label(n: Int) = stringResource(R.string.bands_count, n)
 
 /** UI-SPEC "Band-count picker": 112 dp x 48 dp outlined button with a four-item menu. */
 @Composable
 fun BandCountMenu(count: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
+    val countDesc = stringResource(R.string.bands_count_desc, count)
     OutlinedButton(
         onClick = { open = true },
         // Tighter side padding: the button's natural width otherwise squeezes the "Parametric" segment at 360 dp.
@@ -38,7 +41,7 @@ fun BandCountMenu(count: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modi
             .widthIn(min = 112.dp)
             .height(MODE_ROW_HEIGHT)
             .testTag("band-count-button")
-            .semantics { contentDescription = "Number of bands, $count" },
+            .semantics { contentDescription = countDesc },
     ) {
         Text(label(count))
         Icon(painterResource(R.drawable.ic_arrow_drop_down), contentDescription = null)

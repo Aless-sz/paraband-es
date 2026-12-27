@@ -1,5 +1,6 @@
 package com.dylenq.eq.ui
 
+import com.dylenq.eq.R
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -28,6 +29,11 @@ object NumericField {
     const val Q_MESSAGE = "Q limited to 0.1 to 18."
     const val INVALID_MESSAGE = "Enter a number."
 
+    fun freqMessage(): String = UiStrings.s(R.string.freq_limited, FREQ_MESSAGE)
+    fun gainMessage(): String = UiStrings.s(R.string.gain_limited, GAIN_MESSAGE)
+    fun qMessage(): String = UiStrings.s(R.string.q_limited, Q_MESSAGE)
+    fun invalidMessage(): String = UiStrings.s(R.string.enter_number, INVALID_MESSAGE)
+
     /** Longer text is rejected before any parsing (T-05-13). */
     const val MAX_LENGTH = 16
 
@@ -51,40 +57,40 @@ object NumericField {
         BigDecimal(x).setScale(scale, RoundingMode.HALF_UP).toFloat() + 0f
 
     fun parseFrequency(text: String): FieldParse {
-        var s = normalise(text) ?: return FieldParse.Invalid(INVALID_MESSAGE)
+        var s = normalise(text) ?: return FieldParse.Invalid(invalidMessage())
         var factor = 1.0
         when {
             s.endsWith("khz") -> { s = s.dropLast(3); factor = 1000.0 }
             s.endsWith("hz") -> s = s.dropLast(2)
             s.endsWith("k") -> { s = s.dropLast(1); factor = 1000.0 }
         }
-        val d = number(s.trim()) ?: return FieldParse.Invalid(INVALID_MESSAGE)
+        val d = number(s.trim()) ?: return FieldParse.Invalid(invalidMessage())
         val hz = d * factor
-        if (!hz.isFinite()) return FieldParse.Invalid(INVALID_MESSAGE)
+        if (!hz.isFinite()) return FieldParse.Invalid(invalidMessage())
         val min = ParametricMath.MIN_HZ.toDouble()
         val max = ParametricMath.MAX_HZ.toDouble()
-        if (hz < min) return FieldParse.Clamped(ParametricMath.MIN_HZ, FREQ_MESSAGE)
-        if (hz > max) return FieldParse.Clamped(ParametricMath.MAX_HZ, FREQ_MESSAGE)
+        if (hz < min) return FieldParse.Clamped(ParametricMath.MIN_HZ, freqMessage())
+        if (hz > max) return FieldParse.Clamped(ParametricMath.MAX_HZ, freqMessage())
         val r = round(hz, if (hz < 100.0) 1 else 0).coerceIn(ParametricMath.MIN_HZ, ParametricMath.MAX_HZ)
         return FieldParse.Value(r)
     }
 
     fun parseGain(text: String): FieldParse {
-        var s = normalise(text) ?: return FieldParse.Invalid(INVALID_MESSAGE)
+        var s = normalise(text) ?: return FieldParse.Invalid(invalidMessage())
         if (s.endsWith("db")) s = s.dropLast(2)
-        val d = number(s.trim()) ?: return FieldParse.Invalid(INVALID_MESSAGE)
+        val d = number(s.trim()) ?: return FieldParse.Invalid(invalidMessage())
         val limit = ParametricMath.MAX_GAIN_DB.toDouble()
-        if (d > limit) return FieldParse.Clamped(ParametricMath.MAX_GAIN_DB, GAIN_MESSAGE)
-        if (d < -limit) return FieldParse.Clamped(-ParametricMath.MAX_GAIN_DB, GAIN_MESSAGE)
+        if (d > limit) return FieldParse.Clamped(ParametricMath.MAX_GAIN_DB, gainMessage())
+        if (d < -limit) return FieldParse.Clamped(-ParametricMath.MAX_GAIN_DB, gainMessage())
         return FieldParse.Value(round(d, 1).coerceIn(-ParametricMath.MAX_GAIN_DB, ParametricMath.MAX_GAIN_DB))
     }
 
     fun parseQ(text: String): FieldParse {
-        val s = normalise(text) ?: return FieldParse.Invalid(INVALID_MESSAGE)
-        val d = number(s) ?: return FieldParse.Invalid(INVALID_MESSAGE)
+        val s = normalise(text) ?: return FieldParse.Invalid(invalidMessage())
+        val d = number(s) ?: return FieldParse.Invalid(invalidMessage())
         // Compared as decimal literals: 0.1f widened to double is 0.10000000149, which would clamp "0.1".
-        if (d < 0.1) return FieldParse.Clamped(ParametricMath.MIN_Q, Q_MESSAGE)
-        if (d > 18.0) return FieldParse.Clamped(ParametricMath.MAX_Q, Q_MESSAGE)
+        if (d < 0.1) return FieldParse.Clamped(ParametricMath.MIN_Q, qMessage())
+        if (d > 18.0) return FieldParse.Clamped(ParametricMath.MAX_Q, qMessage())
         return FieldParse.Value(round(d, 2).coerceIn(ParametricMath.MIN_Q, ParametricMath.MAX_Q))
     }
 

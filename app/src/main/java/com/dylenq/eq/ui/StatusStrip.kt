@@ -17,10 +17,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.dylenq.eq.R
 
 /** Colour role of the strip's leading dot. */
 enum class DotRole { ERROR, OUTLINE, PRIMARY }
@@ -57,7 +59,18 @@ fun StatusStrip(
     showHint: Boolean = true,
 ) {
     val s = state()
-    val info = statusFor(s.serviceRunning, s.bypass, s.globalMode, s.sessionCount)
+    val raw = statusFor(s.serviceRunning, s.bypass, s.globalMode, s.sessionCount)
+    val info = raw.copy(
+        text = when {
+            !s.serviceRunning -> stringResource(R.string.status_not_running)
+            s.bypass -> stringResource(R.string.status_bypassed)
+            s.globalMode -> stringResource(R.string.status_all)
+            s.sessionCount <= 0 -> stringResource(R.string.status_waiting)
+            s.sessionCount == 1 -> stringResource(R.string.status_one_app)
+            else -> stringResource(R.string.status_n_apps, s.sessionCount)
+        },
+        hint = if (raw.hint != null) stringResource(R.string.status_browsers_note) else null,
+    )
     val dotColor = when (info.dot) {
         DotRole.ERROR -> MaterialTheme.colorScheme.error
         DotRole.OUTLINE -> MaterialTheme.colorScheme.outline
@@ -81,7 +94,7 @@ fun StatusStrip(
             }
         }
         if (info.showStart) {
-            TextButton(onClick = onStart, modifier = Modifier.testTag("status-start")) { Text("Start") }
+            TextButton(onClick = onStart, modifier = Modifier.testTag("status-start")) { Text(stringResource(R.string.start)) }
         }
     }
 }

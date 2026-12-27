@@ -54,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -131,17 +132,19 @@ fun EqTopBar(
  */
 @Composable
 private fun PresetChip(name: String?, modified: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val label = name ?: "No preset"
+    val label = name ?: stringResource(R.string.no_preset)
+    val chipDesc = stringResource(R.string.preset_chip_desc, name ?: stringResource(R.string.preset_none))
+    val editedDesc = stringResource(R.string.edited)
     Row(
         modifier
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(24.dp))
-            .clickable(role = Role.Button, onClickLabel = "Choose a preset", onClick = onClick)
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.choose_preset), onClick = onClick)
             .padding(start = 8.dp, end = 4.dp)
             .testTag("preset-chip")
             .semantics(mergeDescendants = true) {
-                contentDescription = "Preset: ${name ?: "none"}. Opens preset list"
-                if (modified) stateDescription = "Edited"
+                contentDescription = chipDesc
+                if (modified) stateDescription = editedDesc
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -183,8 +186,8 @@ fun UndoRedoButtons(
     onUndo: () -> Unit,
     onRedo: () -> Unit,
 ) {
-    HistoryButton("Undo", R.drawable.ic_undo, "undo", canUndo && !gestureOpen, onUndo)
-    HistoryButton("Redo", R.drawable.ic_redo, "redo", canRedo && !gestureOpen, onRedo)
+    HistoryButton(stringResource(R.string.undo), R.drawable.ic_undo, "undo", canUndo && !gestureOpen, onUndo)
+    HistoryButton(stringResource(R.string.redo), R.drawable.ic_redo, "redo", canRedo && !gestureOpen, onRedo)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -213,9 +216,12 @@ private fun HistoryButton(label: String, icon: Int, tag: String, enabled: Boolea
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EqualizerToggle(on: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    val eqLabel = stringResource(R.string.equalizer)
+    val onLabel = stringResource(R.string.on)
+    val offLabel = stringResource(R.string.off)
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(),
-        tooltip = { PlainTooltip { Text("Equalizer") } },
+        tooltip = { PlainTooltip { Text(stringResource(R.string.equalizer)) } },
         state = rememberTooltipState(),
     ) {
         FilledIconToggleButton(
@@ -232,8 +238,8 @@ fun EqualizerToggle(on: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier
                 .then(if (on) Modifier else Modifier.border(1.dp, MaterialTheme.colorScheme.outline, CircleShape))
                 .testTag("equalizer-toggle")
                 .semantics {
-                    contentDescription = "Equalizer"
-                    stateDescription = if (on) "On" else "Off"
+                    contentDescription = eqLabel
+                    stateDescription = if (on) onLabel else offLabel
                 },
         ) {
             Icon(painterResource(R.drawable.ic_power_settings_new), contentDescription = null, modifier = Modifier.size(24.dp))
@@ -244,16 +250,17 @@ fun EqualizerToggle(on: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier
 @Composable
 private fun OverflowMenu(canReset: Boolean, onResetAll: () -> Unit, onOpenSettings: () -> Unit) {
     var open by remember { mutableStateOf(false) }
+    val moreDesc = stringResource(R.string.more_options)
     Box {
         IconButton(
             onClick = { open = true },
-            modifier = Modifier.size(48.dp).testTag("overflow").semantics { contentDescription = "More options" },
+            modifier = Modifier.size(48.dp).testTag("overflow").semantics { contentDescription = moreDesc },
         ) {
             Icon(painterResource(R.drawable.ic_more_vert), contentDescription = null)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text("Reset all") },
+                text = { Text(stringResource(R.string.reset_all)) },
                 enabled = canReset,
                 onClick = {
                     open = false
@@ -262,7 +269,7 @@ private fun OverflowMenu(canReset: Boolean, onResetAll: () -> Unit, onOpenSettin
                 modifier = Modifier.testTag("reset-all"),
             )
             DropdownMenuItem(
-                text = { Text("Settings") },
+                text = { Text(stringResource(R.string.settings)) },
                 onClick = {
                     open = false
                     onOpenSettings()
@@ -331,7 +338,9 @@ private class TimedVisuals(
 @Composable
 fun rememberResetAll(holder: UiStateHolder, host: SnackbarHostState): () -> Unit {
     val scope = rememberCoroutineScope()
-    return remember(holder, host) {
+    val resetMessage = stringResource(R.string.reset_all_message)
+    val undoLabel = stringResource(R.string.undo)
+    return remember(holder, host, resetMessage, undoLabel) {
         {
             val serial0 = holder.editSerial.value
             holder.resetAll()
@@ -344,9 +353,9 @@ fun rememberResetAll(holder: UiStateHolder, host: SnackbarHostState): () -> Unit
             val serial = holder.editSerial.value
             scope.launch {
                 host.showTimed(
-                    RESET_ALL_MESSAGE,
+                    resetMessage,
                     RESET_SNACKBAR_MS,
-                    "Undo",
+                    undoLabel,
                     dismissWhen = { holder.editSerial.first { it != serial } },
                 ) { holder.undo() }
             }

@@ -3,6 +3,8 @@ package com.dylenq.eq.service
 import android.media.AudioAttributes
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
+import com.dylenq.eq.R
+import com.dylenq.eq.ui.UiStrings
 import android.media.AudioManager
 import android.os.Build
 import android.util.Log
@@ -53,13 +55,13 @@ fun routeInfoFor(type: Int, product: String?): RouteInfo {
     val p = cleanProduct(product)
     return when (kindOf(type)) {
         RouteKind.SPEAKER -> RouteInfo.SPEAKER
-        RouteKind.WIRED -> RouteInfo("wired", "Wired headphones")
+        RouteKind.WIRED -> RouteInfo("wired", UiStrings.s(R.string.output_wired_headphones, "Wired headphones"))
         RouteKind.BLUETOOTH ->
-            if (p.isEmpty()) RouteInfo("bluetooth", "Bluetooth") else RouteInfo("bluetooth:$p", "Bluetooth: $p")
+            if (p.isEmpty()) RouteInfo("bluetooth", UiStrings.s(R.string.output_bluetooth, "Bluetooth")) else RouteInfo("bluetooth:$p", UiStrings.s(R.string.output_bluetooth_named, "Bluetooth: %s", p))
         RouteKind.USB ->
-            if (p.isEmpty()) RouteInfo("usb", "USB") else RouteInfo("usb:$p", "USB: $p")
+            if (p.isEmpty()) RouteInfo("usb", UiStrings.s(R.string.output_usb, "USB")) else RouteInfo("usb:$p", UiStrings.s(R.string.output_usb_named, "USB: %s", p))
         RouteKind.OTHER ->
-            if (p.isEmpty()) RouteInfo("other:$type", "Other output") else RouteInfo("other:$type:$p", p)
+            if (p.isEmpty()) RouteInfo("other:$type", UiStrings.s(R.string.output_other, "Other output")) else RouteInfo("other:$type:$p", p)
     }
 }
 

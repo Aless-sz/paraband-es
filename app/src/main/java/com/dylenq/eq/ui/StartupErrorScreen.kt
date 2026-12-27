@@ -11,7 +11,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.dylenq.eq.R
 
 /** Shown instead of a crash when the audio core cannot start (the rest of the app depends on it). */
 @Composable
@@ -21,10 +23,9 @@ fun StartupErrorScreen(reason: String, modifier: Modifier = Modifier) {
             modifier = Modifier.safeDrawingPadding().padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Paraband could not start", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.startup_error_title), style = MaterialTheme.typography.headlineSmall)
             Text(
-                "The audio engine failed to load, so the equalizer is off and other apps play normally. " +
-                    "Reinstalling the app may help. This build may not support this phone's processor.",
+                stringResource(R.string.startup_error_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(reason, style = MaterialTheme.typography.bodySmall)

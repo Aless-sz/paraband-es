@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import com.dylenq.eq.R
 import kotlin.math.abs
 
 internal const val PREAMP_MIN_DB = -24f
@@ -108,6 +109,8 @@ fun PreampCard(
     }
     val haptics = rememberHaptics()
     val interaction = remember { MutableInteractionSource() }
+    val preampLabel = stringResource(R.string.preamp)
+    val resetZeroLabel = stringResource(R.string.reset_to_zero)
 
     // One undo step per gesture: opened with the first change, closed when the gesture finishes.
     val group = remember { GestureGroup() }
@@ -151,7 +154,7 @@ fun PreampCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("Preamp", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.preamp), style = MaterialTheme.typography.bodyMedium)
                 Slider(
                     value = s.preampDb.coerceIn(PREAMP_MIN_DB, PREAMP_MAX_DB),
                     onValueChange = { raw ->
@@ -186,10 +189,10 @@ fun PreampCard(
                         .weight(1f)
                         .testTag("preamp-slider")
                         .semantics {
-                            contentDescription = "Preamp"
+                            contentDescription = preampLabel
                             stateDescription = GainSpeech.format(s.preampDb)
                             customActions = listOf(
-                                CustomAccessibilityAction("Reset to zero") {
+                                CustomAccessibilityAction(resetZeroLabel) {
                                     onReset()
                                     true
                                 },
@@ -218,6 +221,8 @@ internal fun snapPreamp(db: Float): Float =
 
 @Composable
 private fun PreampPill(preampDb: Float, onReset: () -> Unit) {
+    val preampDesc = stringResource(R.string.preamp_desc, GainSpeech.format(preampDb))
+    val resetZeroLabel = stringResource(R.string.reset_to_zero)
     val haptics = rememberHaptics()
     val label = GainFormat.format(preampDb)
     Surface(
@@ -229,9 +234,9 @@ private fun PreampPill(preampDb: Float, onReset: () -> Unit) {
             .testTag("preamp-pill")
             .clearAndSetSemantics {
                 text = AnnotatedString(label)
-                contentDescription = "Preamp ${GainSpeech.format(preampDb)}"
+                contentDescription = preampDesc
                 customActions = listOf(
-                    CustomAccessibilityAction("Reset to zero") {
+                    CustomAccessibilityAction(resetZeroLabel) {
                         onReset()
                         true
                     },
@@ -262,28 +267,28 @@ private fun SuggestedRow(s: PreampSlice, onApply: () -> Unit, showHeadroom: Bool
         if (chip) {
             AssistChip(
                 onClick = onApply,
-                label = { Text("Apply suggested ${GainFormat.format(s.suggestedPreampDb)}") },
+                label = { Text(stringResource(R.string.apply_suggested, GainFormat.format(s.suggestedPreampDb))) },
                 modifier = Modifier.testTag("apply-suggested"),
             )
             Spacer(Modifier.width(8.dp))
         }
         if (over) {
             Text(
-                "Over by ${overBy(s.headroomAfterPreampDb)} dB. Lower the preamp or apply the suggestion.",
+                stringResource(R.string.over_by_preamp, overBy(s.headroomAfterPreampDb)),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.weight(1f).testTag("over-by"),
             )
         } else if (s.bypass && showHeadroom) {
             Text(
-                BYPASSED_HEADROOM_TEXT,
+                stringResource(R.string.not_applied_bypassed),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.testTag("headroom-bypassed"),
             )
         } else if (!chip && showHeadroom) {
             Text(
-                "Headroom ${DbFormat.magnitude(s.headroomAfterPreampDb.coerceAtLeast(0f))} dB",
+                stringResource(R.string.headroom_db, DbFormat.magnitude(s.headroomAfterPreampDb.coerceAtLeast(0f))),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.testTag("headroom"),
@@ -305,9 +310,9 @@ private fun LimiterRow(on: Boolean, onChange: (Boolean) -> Unit, compact: Boolea
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Limiter", style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.limiter), style = MaterialTheme.typography.bodyMedium)
             Text(
-                LIMITER_DESCRIPTION,
+                stringResource(R.string.limiter_supporting),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.testTag("limiter-description"),

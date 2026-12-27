@@ -58,6 +58,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.dylenq.eq.R
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
@@ -158,7 +159,7 @@ private fun ReadoutBar(state: () -> EqUiState) {
     val hz = band?.let { s.graphicCentresHz.getOrNull(it) }
     val gain = band?.let { s.graphicGainsDb.getOrNull(it) }
     val fs = LocalDensity.current.fontScale
-    val hint = if (fs >= 1.3f) HINT_SHORT else HINT
+    val hint = if (fs >= 1.3f) stringResource(R.string.drag_slider_short) else stringResource(R.string.drag_slider_hint)
     val text = if (hz != null && gain != null) "${FreqFormat.withUnit(hz)}   ${GainFormat.format(gain)}" else hint
     val height = with(LocalDensity.current) { 20.sp.toDp() }.let { maxOf(24.dp, it + 4.dp) }
     Box(Modifier.fillMaxWidth().height(height), contentAlignment = Alignment.CenterStart) {
@@ -193,7 +194,7 @@ private fun DbScaleColumn(topReserve: androidx.compose.ui.unit.Dp, labelRow: and
             }
         }
         Box(Modifier.height(labelRow + LabelGap), contentAlignment = Alignment.BottomEnd) {
-            Text("Hz", style = style, color = colour, modifier = Modifier.padding(end = 4.dp))
+            Text(stringResource(R.string.hz), style = style, color = colour, modifier = Modifier.padding(end = 4.dp))
         }
     }
 }

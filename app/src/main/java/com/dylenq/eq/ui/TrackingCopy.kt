@@ -1,5 +1,6 @@
 package com.dylenq.eq.ui
 
+import com.dylenq.eq.R
 import com.dylenq.eq.service.TrackingState
 import com.dylenq.eq.shizuku.GrantResult
 
@@ -16,22 +17,33 @@ object TrackingCopy {
     const val SHIZUKU_LABEL = "Use Shizuku"
     const val REBOOT = "Reboot the phone once."
 
+    fun title(): String = UiStrings.s(R.string.tracking_title, TITLE)
+    fun supporting(): String = UiStrings.s(R.string.tracking_supporting, SUPPORTING)
+    fun why(): String = UiStrings.s(R.string.tracking_why, WHY)
+    fun needsComputer(): String = UiStrings.s(R.string.tracking_needs_computer, NEEDS_COMPUTER)
+    fun copyLabel(): String = UiStrings.s(R.string.copy, COPY_LABEL)
+    fun copied(): String = UiStrings.s(R.string.copied, COPIED)
+    fun shizukuLabel(): String = UiStrings.s(R.string.tracking_use_shizuku, SHIZUKU_LABEL)
+    fun reboot(): String = UiStrings.s(R.string.tracking_reboot, REBOOT)
+
     fun statusLine(state: TrackingState): String = when (state) {
-        TrackingState.Off -> "Off"
-        TrackingState.NeedsPermission -> "Needs a permission before it can work."
+        TrackingState.Off -> UiStrings.s(R.string.tracking_status_off, "Off")
+        TrackingState.NeedsPermission -> UiStrings.s(R.string.tracking_status_needs_permission, "Needs a permission before it can work.")
         is TrackingState.Working ->
-            if (state.count == 1) "Working. Watching 1 app that is playing." else "Working. Watching ${state.count} apps that are playing."
-        TrackingState.NeedsReboot -> REBOOT
-        is TrackingState.Unsupported -> "Not supported on this phone: ${state.reason}"
+            if (state.count == 1) UiStrings.s(R.string.tracking_status_working_one, "Working. Watching 1 app that is playing.")
+            else UiStrings.s(R.string.tracking_status_working_other, "Working. Watching %d apps that are playing.", state.count)
+        TrackingState.NeedsReboot -> reboot()
+        is TrackingState.Unsupported -> UiStrings.s(R.string.tracking_status_unsupported, "Not supported on this phone: %s", state.reason)
     }
 
     fun adbCommand(packageName: String): String = "adb shell pm grant $packageName android.permission.DUMP"
 
     fun shizukuMessage(result: GrantResult): String = when (result) {
-        GrantResult.Granted -> "Done. Tracking will start in a moment."
-        is GrantResult.Failed -> if (result.output.isBlank()) "Shizuku could not grant the permission." else "Shizuku could not grant the permission: ${result.output}"
-        GrantResult.NotInstalled -> "Shizuku is not installed. Install the Shizuku app, or use the command above."
-        GrantResult.NotRunning -> "Shizuku is not running. Open the Shizuku app and start it, then try again."
-        GrantResult.Refused -> "Shizuku refused. Allow Paraband in the Shizuku app and try again."
+        GrantResult.Granted -> UiStrings.s(R.string.tracking_granted, "Done. Tracking will start in a moment.")
+        is GrantResult.Failed -> if (result.output.isBlank()) UiStrings.s(R.string.tracking_shizuku_failed, "Shizuku could not grant the permission.")
+        else UiStrings.s(R.string.tracking_shizuku_failed_detail, "Shizuku could not grant the permission: %s", result.output)
+        GrantResult.NotInstalled -> UiStrings.s(R.string.tracking_shizuku_not_installed, "Shizuku is not installed. Install the Shizuku app, or use the command above.")
+        GrantResult.NotRunning -> UiStrings.s(R.string.tracking_shizuku_not_running, "Shizuku is not running. Open the Shizuku app and start it, then try again.")
+        GrantResult.Refused -> UiStrings.s(R.string.tracking_shizuku_refused, "Shizuku refused. Allow Paraband in the Shizuku app and try again.")
     }
 }

@@ -50,6 +50,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import com.dylenq.eq.R
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.roundToInt
@@ -95,19 +96,19 @@ fun ToneCard(
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Text(
-                    "Tone & balance",
+                    stringResource(R.string.tone_balance),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.semantics { heading() },
                 )
             }
             ToneRow(
-                label = "Bass", tag = "bass",
+                label = stringResource(R.string.bass), tag = "bass",
                 value = s.bassDb,
                 min = SliderMath.MIN_DB, max = SliderMath.MAX_DB, steps = SliderMath.STEPS,
                 pillText = GainFormat.format(s.bassDb),
                 spoken = GainSpeech.format(s.bassDb),
-                resetLabel = "Reset to zero",
+                resetLabel = stringResource(R.string.reset_to_zero),
                 prepare = { raw -> SliderMath.snap(raw).takeIf { abs(it - state().bassDb) > 1e-4f } },
                 commit = { bass.onValue(it) },
                 haptic = { h, old, new -> h.onChange(old, new) },
@@ -116,12 +117,12 @@ fun ToneCard(
                 stacked = largeFont,
             )
             ToneRow(
-                label = "Treble", tag = "treble",
+                label = stringResource(R.string.treble), tag = "treble",
                 value = s.trebleDb,
                 min = SliderMath.MIN_DB, max = SliderMath.MAX_DB, steps = SliderMath.STEPS,
                 pillText = GainFormat.format(s.trebleDb),
                 spoken = GainSpeech.format(s.trebleDb),
-                resetLabel = "Reset to zero",
+                resetLabel = stringResource(R.string.reset_to_zero),
                 prepare = { raw -> SliderMath.snap(raw).takeIf { abs(it - state().trebleDb) > 1e-4f } },
                 commit = { treble.onValue(it) },
                 haptic = { h, old, new -> h.onChange(old, new) },
@@ -131,12 +132,12 @@ fun ToneCard(
             )
             val percent = BalanceMath.toPercent(s.balance)
             ToneRow(
-                label = "Balance", tag = "balance",
+                label = stringResource(R.string.balance), tag = "balance",
                 value = percent.toFloat(),
                 min = -BALANCE_MAX, max = BALANCE_MAX, steps = 199,
                 pillText = BalanceFormat.format(percent),
                 spoken = BalanceSpeech.format(percent),
-                resetLabel = "Reset to centre",
+                resetLabel = stringResource(R.string.reset_to_centre),
                 prepare = { raw ->
                     val p = snapBalance(raw)
                     p.toFloat().takeIf { p != BalanceMath.toPercent(state().balance) }

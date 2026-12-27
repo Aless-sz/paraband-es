@@ -1,15 +1,18 @@
 package com.dylenq.eq.shizuku
 
+import com.dylenq.eq.BuildConfig
+import com.dylenq.eq.R
+import com.dylenq.eq.ui.UiStrings
 /**
  * The one command EQ ever runs through Shizuku. Built from fixed parts; the package must be this app's own id,
  * so nothing else can be passed through.
  */
 object GrantCommand {
-    const val APP_ID = "com.dylenq.eq"
+    val APP_ID: String = BuildConfig.APPLICATION_ID
     const val PERMISSION = "android.permission.DUMP"
 
     /** The same command as one line, for `adb shell` and the proof script. */
-    const val SHELL_LINE = "/system/bin/cmd package grant --user 0 $APP_ID $PERMISSION"
+    val SHELL_LINE: String = "/system/bin/cmd package grant --user 0 $APP_ID $PERMISSION"
 
     private val PACKAGE = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")
 
@@ -26,7 +29,7 @@ object GrantCommand {
     fun encode(exit: Int, output: String): String = "$exit\n$output"
 
     fun decode(reply: String?): GrantResult {
-        if (reply == null) return GrantResult.Failed("no answer from the Shizuku service")
+        if (reply == null) return GrantResult.Failed(UiStrings.s(R.string.shizuku_no_answer, "no answer from the Shizuku service"))
         val exit = reply.substringBefore('\n').trim().toIntOrNull()
             ?: return GrantResult.Failed(reply.trim())
         return if (exit == 0) GrantResult.Granted else GrantResult.Failed(reply.substringAfter('\n', "").trim())

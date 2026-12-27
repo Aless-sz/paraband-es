@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -130,9 +131,9 @@ fun ParametricBandList(
                 EmptyState(actions.onAddBand)
             } else {
                 val text = when {
-                    bandsSize >= ParametricMath.MAX_BANDS -> BAND_LIST_FULL
-                    pinchHintSeen -> BAND_LIST_HINT
-                    else -> BAND_LIST_HINT_WITH_PINCH
+                    bandsSize >= ParametricMath.MAX_BANDS -> stringResource(R.string.band_list_full)
+                    pinchHintSeen -> stringResource(R.string.band_list_hint)
+                    else -> stringResource(R.string.band_list_hint_pinch)
                 }
                 Text(
                     text,
@@ -176,10 +177,10 @@ private fun BandListHeader(count: Int, onAdd: () -> Unit, onRemoveAll: () -> Uni
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.heightIn(min = 48.dp),
         ) {
-            Text("Bands", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+            Text(stringResource(R.string.bands), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             Spacer(Modifier.size(8.dp))
             Text(
-                "$count of ${ParametricMath.MAX_BANDS}",
+                stringResource(R.string.bands_of, count, ParametricMath.MAX_BANDS),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.testTag("band-count"),
@@ -188,7 +189,7 @@ private fun BandListHeader(count: Int, onAdd: () -> Unit, onRemoveAll: () -> Uni
     }
     val actions: @Composable () -> Unit = {
         IconButton(onClick = onRemoveAll, enabled = count > 0, modifier = Modifier.testTag("band-remove-all")) {
-            Icon(painterResource(R.drawable.ic_delete_sweep), contentDescription = "Remove all bands")
+            Icon(painterResource(R.drawable.ic_delete_sweep), contentDescription = stringResource(R.string.remove_all_bands))
         }
         if (count > 0) {
             FilledTonalButton(
@@ -198,7 +199,7 @@ private fun BandListHeader(count: Int, onAdd: () -> Unit, onRemoveAll: () -> Uni
             ) {
                 Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(8.dp))
-                Text("Add band")
+                Text(stringResource(R.string.add_band))
             }
         }
     }
@@ -223,9 +224,9 @@ private fun EmptyState(onAdd: () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(Modifier.padding(16.dp)) {
-            Text(BAND_LIST_EMPTY_TITLE, style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.band_list_empty_title), style = MaterialTheme.typography.titleMedium)
             Text(
-                BAND_LIST_EMPTY_BODY,
+                stringResource(R.string.band_list_empty_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
@@ -236,7 +237,7 @@ private fun EmptyState(onAdd: () -> Unit) {
             ) {
                 Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(8.dp))
-                Text("Add band")
+                Text(stringResource(R.string.add_band))
             }
         }
     }

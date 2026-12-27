@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import com.dylenq.eq.shizuku.RealShizukuGateway
 import com.dylenq.eq.ui.UiPrefs
+import com.dylenq.eq.ui.UiStrings
 import com.dylenq.eq.ui.UiStateHolder
 
 /** Application-scoped holder of the one [EqRuntime] shared by Activity, service and receivers. */
@@ -13,9 +14,10 @@ class EqApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        UiStrings.res = resources
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Paraband service", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(CHANNEL_ID, getString(R.string.notification_channel), NotificationManager.IMPORTANCE_LOW)
         )
     }
 
