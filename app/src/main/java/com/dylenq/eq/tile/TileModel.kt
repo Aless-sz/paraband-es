@@ -18,12 +18,15 @@ data class TileModel(val state: State, val label: String, val subtitle: String) 
         const val UNAVAILABLE = "Unavailable"
 
         /** Shown when the core could not be loaded and there is no status to read. */
-        val Unavailable = TileModel(State.UNAVAILABLE, LABEL, UNAVAILABLE)
+        private fun appLabel() = UiStrings.s(R.string.eq_app_label, LABEL)
+
+        val Unavailable: TileModel
+            get() = TileModel(State.UNAVAILABLE, appLabel(), UiStrings.s(R.string.tile_unavailable, UNAVAILABLE))
 
         fun from(status: ServiceStatus): TileModel = when {
             status.unavailable -> Unavailable
-            status.bypass -> TileModel(State.INACTIVE, LABEL, UiStrings.s(R.string.tile_bypassed, BYPASSED))
-            else -> TileModel(State.ACTIVE, LABEL, UiStrings.s(R.string.tile_on, ON))
+            status.bypass -> TileModel(State.INACTIVE, appLabel(), UiStrings.s(R.string.tile_bypassed, BYPASSED))
+            else -> TileModel(State.ACTIVE, appLabel(), UiStrings.s(R.string.tile_on, ON))
         }
     }
 }

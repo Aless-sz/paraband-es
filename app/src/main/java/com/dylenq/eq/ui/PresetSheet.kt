@@ -91,11 +91,12 @@ internal fun PresetSheet(
     val open = runCatching { PresetDialog.valueOf(dialog) }.getOrDefault(PresetDialog.None)
     fun show(d: PresetDialog, key: String? = null) { dialog = d.name; target = key }
     fun closeDialog() { dialog = PresetDialog.None.name; target = null }
+    val presetsTitle = stringResource(R.string.presets_title)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.semantics { paneTitle = "Presets" }.testTag("preset-sheet"),
+        modifier = Modifier.semantics { paneTitle = presetsTitle }.testTag("preset-sheet"),
     ) {
         Box(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth()) {

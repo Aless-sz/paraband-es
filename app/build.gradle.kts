@@ -41,6 +41,7 @@ android {
         // Pass -PeqAppIdSuffix=.es (or set it in gradle.properties) to enable it.
         val appIdSuffix = (project.findProperty("eqAppIdSuffix") as String?)?.trim().orEmpty()
         applicationId = "com.dylenq.eq$appIdSuffix"
+        resValue("string", "eq_app_label", if (appIdSuffix == ".es") "Paraband ES" else "Paraband")
         minSdk = 28
         targetSdk = 37
         versionCode = 6
@@ -90,6 +91,7 @@ android {
     buildFeatures {
         aidl = true
         buildConfig = true
+        resValues = true
     }
 
     compileOptions {

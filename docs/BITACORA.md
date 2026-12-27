@@ -9,3 +9,8 @@
 - Se añadió el sufijo opcional `-PeqAppIdSuffix=.es` para instalar junto a la original.
 - Shizuku usa `BuildConfig.APPLICATION_ID`.
 - No se compiló la APK en este entorno (sin JDK/Android SDK).
+
+## 2026-12-27 — Segunda pasada de localización
+
+- Se localizaron los nombres de salida y estados de la baldosa, los mensajes de deshacer y la información de versión, la descripción accesible de las bandas y el nombre de importaciones sin título.
+- La compilación con `-PeqAppIdSuffix=.es` usa «Paraband ES» en el lanzador y la baldosa. La compilación sin sufijo conserva «Paraband».

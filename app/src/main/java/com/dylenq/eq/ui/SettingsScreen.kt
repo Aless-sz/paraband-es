@@ -122,14 +122,15 @@ fun SettingsScreen(
     val apps = remember(status.apps) { AppsCopy.sorted(status.apps) { labels.label(it) } }
     val devices = remember(status.devices) { DevicesCopy.sorted(status.devices) }
     val engineBandsLine = status.engineMaxBands?.let { stringResource(R.string.engine_bands_measured, it) } ?: stringResource(R.string.engine_bands_unmeasured)
-    val aboutLine = remember {
-        val app = try {
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "unknown"
+    val appVersion = remember(context) {
+        try {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
         } catch (_: PackageManager.NameNotFoundException) {
-            "unknown"
+            null
         }
-        "Version $app · core ${holder.coreVersion()} · Free software under GPL-3.0"
     }
+    val coreVersion = remember(holder) { holder.coreVersion() }
+    val aboutLine = stringResource(R.string.about_version, appVersion ?: stringResource(R.string.unknown), coreVersion)
     var licensesOpen by rememberSaveable { mutableStateOf(false) }
     if (licensesOpen) LicensesDialog { licensesOpen = false }
     var privacyOpen by rememberSaveable { mutableStateOf(false) }

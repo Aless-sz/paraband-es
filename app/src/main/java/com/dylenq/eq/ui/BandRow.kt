@@ -237,6 +237,7 @@ private fun KindSelector(index: Int, band: Band, onKind: (Int, FilterKind) -> Un
 @Composable
 private fun BandActions(index: Int, band: Band, actions: BandListActions) {
     val focus: FocusManager = LocalFocusManager.current
+    val changeSign = stringResource(R.string.change_sign)
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         TextButton(
             onClick = {
@@ -255,7 +256,7 @@ private fun BandActions(index: Int, band: Band, actions: BandListActions) {
                 actions.onFlipSign(index)
             },
             enabled = band.kind.hasGain(),
-            modifier = Modifier.testTag("band-sign-$index").semantics { contentDescription = "Change sign of gain" },
+            modifier = Modifier.testTag("band-sign-$index").semantics { contentDescription = changeSign },
         ) { Text("±", style = MaterialTheme.typography.titleMedium) }
     }
 }

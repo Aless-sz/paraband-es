@@ -1,5 +1,6 @@
 package com.dylenq.eq.ui
 
+import com.dylenq.eq.R
 import android.content.ContentResolver
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -55,7 +56,7 @@ internal fun readBounded(input: InputStream, limit: Int): ByteArray? {
 
 /** The name an import is made from: the last path piece of [displayName], or "Imported". */
 internal fun importNameFrom(displayName: String?): String =
-    displayName?.substringAfterLast('/')?.substringAfterLast('\\')?.trim().orEmpty().ifEmpty { "Imported" }
+    displayName?.substringAfterLast('/')?.substringAfterLast('\\')?.trim().orEmpty().ifEmpty { UiStrings.s(R.string.imported_default_name, "Imported") }
 
 /** Stream IO for the system file picker, always off the main thread. */
 internal object EqFileIo {

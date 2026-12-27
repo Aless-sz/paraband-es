@@ -10,6 +10,8 @@ import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.res.stringResource
+import com.dylenq.eq.R
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -24,7 +26,8 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun EqMessageSnackbars(holder: UiStateHolder, host: SnackbarHostState) {
-    LaunchedEffect(holder, host) {
+    val undo = stringResource(R.string.undo)
+    LaunchedEffect(holder, host, undo) {
         // Cancelling the previous show removes its snackbar, so a newer message really replaces it. Without
         // this the host queued messages behind the visible one while their 4 s timers ran, and a message
         // emitted in a burst (for example "Deleted" then "That preset no longer exists.") could be lost.
@@ -41,7 +44,7 @@ fun EqMessageSnackbars(holder: UiStateHolder, host: SnackbarHostState) {
                 host.showTimed(
                     msg.text,
                     if (msg.undoable) RESET_SNACKBAR_MS else ERROR_SNACKBAR_MS,
-                    actionLabel = if (msg.undoable) "Undo" else null,
+                    actionLabel = if (msg.undoable) undo else null,
                     dismissWhen = if (msg.undoable) ({ holder.editSerial.first { it != serial } }) else null,
                 ) { holder.undoIfUnchanged(serial) }
                 // Reached only when this snackbar ended on its own (a cancel throws past here).

@@ -21,7 +21,7 @@ class OutputRouteCallback(private val onRouteChanged: () -> Unit) : AudioDeviceC
 /** The output the audio is going to: a stable [key] for the rule and a [name] for the screen. Never an address. */
 data class RouteInfo(val key: String, val name: String) {
     companion object {
-        val SPEAKER = RouteInfo("speaker", "Phone speaker")
+        val SPEAKER: RouteInfo get() = RouteInfo("speaker", UiStrings.s(R.string.output_phone_speaker, "Phone speaker"))
     }
 }
 

@@ -66,6 +66,7 @@ jobs:
           tools="$ANDROID_HOME/build-tools/36.0.0"
           "$tools/aapt" dump badging "$apk" > "${RUNNER_TEMP}/paraband-es-badging.txt"
           grep -F "package: name='com.dylenq.eq.es'" "${RUNNER_TEMP}/paraband-es-badging.txt"
+          grep -F "application-label:'Paraband ES'" "${RUNNER_TEMP}/paraband-es-badging.txt"
           grep -F "'arm64-v8a'" "${RUNNER_TEMP}/paraband-es-badging.txt"
           "$tools/apksigner" verify --print-certs "$apk"
           cp "$apk" "${RUNNER_TEMP}/Paraband-ES-prueba.apk"
