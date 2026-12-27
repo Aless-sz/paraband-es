@@ -20,6 +20,8 @@ class ImportExportCopyTest {
 
     @Test fun bothAreShownTogether() = assertEquals("Imported HD650, 5 filters, 2 skipped, 1 clamped", c.importedMessage("HD650", 5, 2, 1))
 
+    @Test fun graphicUsesSingularBand() = assertEquals("Imported Sub, 1 band", c.importedMessage("Sub", 1, 0, 0, noun = "band"))
+
     @Test fun graphicUsesBands() = assertEquals("Imported Sub, 10 bands", c.importedMessage("Sub", 10, 0, 0, noun = "band"))
 
     @Test fun errorCopyPerCause() {

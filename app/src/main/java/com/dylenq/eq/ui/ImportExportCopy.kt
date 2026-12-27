@@ -42,7 +42,12 @@ internal object ImportExportCopy {
 
     /** "Imported HD650, 5 filters, 2 skipped, 1 clamped": skipped and clamped appear only when not zero. */
     fun importedMessage(name: String, filters: Int, skipped: Int, clamped: Int, noun: String = "filter"): String {
-        val nounText = if (filters == 1) noun else UiStrings.s(R.string.noun_filters, "filters")
+        val nounText = when {
+            noun == "band" && filters == 1 -> UiStrings.s(R.string.noun_band, "band")
+            noun == "band" -> UiStrings.s(R.string.noun_bands, "bands")
+            filters == 1 -> UiStrings.s(R.string.noun_filter, "filter")
+            else -> UiStrings.s(R.string.noun_filters, "filters")
+        }
         val base = UiStrings.s(R.string.imported_msg, "Imported %s, %d %s", name, filters, nounText)
         val sb = StringBuilder(base)
         if (skipped > 0) sb.append(UiStrings.s(R.string.imported_skipped, ", %d skipped", skipped))
@@ -55,7 +60,7 @@ internal object ImportExportCopy {
         report.filters.toInt(),
         report.skipped.toInt(),
         report.clamped.toInt(),
-        noun = if (report.kind == ImportKind.GRAPHIC) UiStrings.s(R.string.noun_band, "band") else UiStrings.s(R.string.noun_filter, "filter"),
+        noun = if (report.kind == ImportKind.GRAPHIC) "band" else "filter",
     )
 
     fun importErrorText(e: Throwable): String = when (e) {
